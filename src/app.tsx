@@ -46,7 +46,7 @@ export function App() {
   }, [route.page, route.section, key])
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[46rem] flex-col px-5 sm:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-[50rem] flex-col px-5 sm:px-6">
       <header className="flex h-16 items-center justify-between">
         <a href="#/" className="text-[15px] font-semibold tracking-[-0.01em]">
           {profile.name}
