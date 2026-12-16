@@ -13,7 +13,7 @@ export function Header({ route, active, theme, onToggleTheme }: Props) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-3xl items-center gap-6 px-5 sm:px-8">
+      <div className="mx-auto flex h-14 max-w-4xl items-center gap-6 px-5 sm:px-8">
         <a href="#/" className="text-[15px] font-semibold tracking-tight">
           {owner.nameKo}
         </a>

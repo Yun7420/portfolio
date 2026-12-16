@@ -11,7 +11,7 @@ export function CaseHeader({ c, index, onOpenEvidence }: { c: CaseStudy; index: 
         <span className="mx-2 text-subtle">·</span>
         {c.project} · {c.period}
       </p>
-      <h1 className="relative mt-5 max-w-3xl text-[32px] leading-[1.25] font-bold tracking-[-0.03em] sm:text-[48px] sm:leading-[1.15]">{c.title}</h1>
+      <h1 className="relative mt-5 max-w-4xl text-[32px] leading-[1.25] font-bold tracking-[-0.03em] sm:text-[48px] sm:leading-[1.15]">{c.title}</h1>
       <p className="relative mt-6 max-w-2xl text-[17px] leading-[1.75] text-muted sm:text-lg">{c.oneLine}</p>
 
       <dl className="relative mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 lg:grid-cols-4">
