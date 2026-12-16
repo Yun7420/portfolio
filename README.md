@@ -1,90 +1,80 @@
 # 한상윤 · Frontend Portfolio
 
-React와 TypeScript로 만든 단일 페이지 포트폴리오입니다. 경력·프로젝트·학력·연락처를 섹션별로 정리하고, 다크 톤 UI로 구성했습니다.
+측정으로 원인을 찾고, 같은 조건에서 전후를 비교하고, 실사용자 데이터로 다시 확인하는 프론트엔드 개발자의 포트폴리오입니다.
+위에서 아래로 읽는 한 페이지이고, 대표 사례는 글 한 편처럼 따로 읽을 수 있습니다.
 
-## 주요 기능
+## 화면 구성
 
-- **섹션 구성**: Overview, About, Skills, Career, Career Description, Education, Credentials, Links
-- **데이터 중심**: 각 섹션의 데이터는 해당 섹션 폴더의 `*.data.ts`에서 관리 (공용 인적사항만 `src/shared/data/personal.ts`)
-- **UI**: Tailwind CSS 4, Pretendard, Material Symbols 아이콘
+| 영역 | 내용 |
+| --- | --- |
+| 첫 화면 | 한 줄 소개 · 대표 숫자 3개 (누르면 해당 사례로) |
+| 대표 사례 | 목차처럼 한 줄씩. 사례 안은 문제 → 선택지 → 적용 → 결과 → 한계 → 자주 받는 질문, 숫자 옆에서 「측정 조건」을 열어 근거를 봅니다 |
+| 경험 | 프로젝트 · 경력 · 기술 · 학력 |
+| 일하는 방식 · 연락 | 자기소개와 연락처 |
+
+그 밖에: 다크/라이트 테마, 해시 라우팅(`#/case/rum`)으로 사례 링크 공유, 모바일 메뉴, 키보드 탐색.
+
+## 원칙
+
+- **숫자는 실제 측정값만**, 도구·기간·표본과 함께 적습니다. 예상치를 결과처럼 쓰지 않습니다.
+- **회사 코드를 옮기지 않습니다.** 사례의 코드 조각은 같은 패턴을 설명하려고 새로 쓴 예시입니다.
+- 도메인·API 주소·측정 ID·서버/설정 정보·개인정보는 넣지 않습니다. `npm run build` 가 빌드 전후로 [`scripts/check-public.mjs`](scripts/check-public.mjs) 를 실행해 걸리면 빌드를 멈춥니다.
 
 ## 기술 스택
 
-| 구분 | 사용 기술 |
-|------|-----------|
-| 런타임 | React 19 |
-| 언어 | TypeScript |
-| 빌드 | Vite 8 |
-| 스타일 | Tailwind CSS 4 (`@tailwindcss/vite`) |
-| 품질 | ESLint 9, typescript-eslint |
+React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · lucide-react
+차트·코드 블록은 라이브러리 없이 직접 만들었습니다.
 
-## 시작하기
-
-### 요구 사항
-
-- [Node.js](https://nodejs.org/) 20 이상 권장 (Vite 8 호환)
-
-### 설치 및 실행
+## 실행
 
 ```bash
 npm install
-npm run dev
+npm run dev            # http://localhost:5173
+npm run check:public   # 공개 안전 검사만
+npm run build          # 검사 → 타입 검사 → 빌드 → 결과물 검사
 ```
 
-개발 서버는 기본적으로 `http://localhost:5173`에서 열립니다.
-
-### 스크립트
-
-| 명령 | 설명 |
-|------|------|
-| `npm run dev` | 개발 서버 (HMR) |
-| `npm run build` | TypeScript 검사 후 프로덕션 빌드 (`dist/`) |
-| `npm run preview` | 빌드 결과 로컬 미리보기 |
-| `npm run lint` | ESLint 검사 |
-
-## 프로젝트 구조
+## 구조
 
 ```
-portfolio/
-├── public/                     # 정적 자산 (favicon 등)
-├── src/
-│   ├── header/                 # 상단 헤더 + 내비게이션
-│   │   ├── Header.tsx
-│   │   ├── navItems.ts         # 섹션 id·라벨 (content 섹션과 1:1)
-│   │   └── hooks/useSectionNav.ts
-│   ├── content/                # 본문 — 섹션별 폴더
-│   │   ├── Content.tsx         # 섹션 조합·순서
-│   │   ├── Overview/           # OverviewSection + utils/contactLinks.ts
-│   │   ├── About/              # AboutSection + about.data.ts (자기소개서)
-│   │   ├── Skills/             # SkillsSection + skills.data.ts, skillIcon.ts
-│   │   ├── Career/             # CareerSection + career.data.ts
-│   │   ├── CareerDescription/  # CareerDescriptionSection + careerDescription.data.ts
-│   │   ├── Education/          # EducationSection + education.data.ts
-│   │   ├── Credentials/        # CredentialsSection + credentials.data.ts
-│   │   └── Links/              # LinksSection + links.data.ts
-│   ├── footer/                 # 하단 푸터
-│   │   └── SiteFooter.tsx
-│   ├── shared/                 # 여러 영역이 함께 쓰는 것만
-│   │   ├── components/         # MaterialIcon, SectionHeading
-│   │   └── data/personal.ts    # 이름·연락처 등 인적사항
-│   ├── App.tsx
-│   └── main.tsx
-├── index.html
-├── vite.config.ts
-└── package.json
+src/
+├── main.tsx
+├── app/                     전체 틀 — 위쪽 메뉴(header) · 바닥글(footer) · 메뉴 목록(nav) · data/(이름)
+├── pages/
+│   ├── home/
+│   │   ├── home-page.tsx    섹션을 읽는 순서대로 배치만
+│   │   ├── hero/            hero-section · components/ · data/
+│   │   ├── work/            work-section · components/ · data/ (사례 목록)
+│   │   ├── experience/      …
+│   │   ├── about/           …
+│   │   └── contact/         …
+│   └── case/
+│       ├── case-page.tsx    사례 한 편 — 장(chapter)을 배치만
+│       ├── components/      case-header · chapter · options · steps · chart · …
+│       ├── hooks/           use-case (id → 사례, 다음 사례, 탭 제목)
+│       └── data/            사례 본문 (사례마다 파일 하나)
+├── shared/                  두 곳 이상에서 쓰는 코드 (내용은 두지 않음)
+│   ├── hooks/               use-theme · use-route · use-active-section
+│   ├── ui/                  code-block · drawer
+│   └── utils/               cn
+└── styles/                  디자인 토큰 (다크 기본, 녹색 아이덴티티)
 ```
 
-각 섹션 폴더는 `index.ts`로 컴포넌트와 데이터를 내보내므로, 새 섹션을 추가할 때는
-폴더를 만들고 [src/content/Content.tsx](src/content/Content.tsx)와
-[src/header/navItems.ts](src/header/navItems.ts)에만 등록하면 됩니다.
+### 폴더 규칙
 
-## 커스터마이징
+- **페이지(또는 섹션) 하나 = 폴더 하나.** 진입 파일(`xxx-page.tsx`, `xxx-section.tsx`)은 배치만 하고, 나머지는 아래 폴더에 나눕니다.
+  - `components/` 화면 조각 — 컴포넌트마다 폴더 하나
+  - `hooks/` 화면이 쓰는 로직
+  - `data/` 그 페이지가 보여 줄 내용 (API 응답 자리). 다른 페이지와 겹쳐도 각자 갖는다
+- **모든 폴더는 `index.ts` 로 내보냅니다.** 밖에서는 폴더 이름으로만 가져오고, 안쪽 파일 경로를 직접 쓰지 않습니다.
+  - `shared/` 도 `shared/index.ts` 하나로 내보내, 어디서든 `import { cn, Drawer } from '@/shared'` 처럼 씁니다.
+- **`shared/` 에는 두 곳 이상에서 쓰는 코드만** 둡니다 (ui · hooks · utils). 화면에 보이는 내용은 이메일·링크까지 모두 각 폴더의 `data/` 에 둡니다.
+- **경로:** 같은 폴더 안은 상대 경로(`./components`), shared 는 `@/shared` 로 가져옵니다. shared 안에서 서로 쓸 때는 바렐을 거치지 않고 상대 경로로 씁니다 (순환 참조 방지).
+- **파일 이름은 kebab-case** (`case-header.tsx`, `use-case.ts`).
+- **필요해지면 만듭니다.**
+  - 지금은 서버 요청이 없어 `api/` 가 없습니다. 생기면 그 페이지 아래 `api/` 를 둡니다.
+  - 여러 컴포넌트가 함께 쓰는 상태가 없어 `store/` 도 없습니다. 생기면 `store/` 를 만들고, `index.ts` 로 내보낸 것만 밖에서 씁니다.
 
-- **이력/프로젝트/링크**: 해당 섹션 폴더의 데이터 파일을 수정합니다 — `content/Career/career.data.ts`(경력), `content/CareerDescription/careerDescription.data.ts`(경력 기술서), `content/Education/education.data.ts`, `content/Credentials/credentials.data.ts`, `content/Links/links.data.ts`, `content/Skills/skills.data.ts`.
-- **이름·연락처**: `src/shared/data/personal.ts`를 수정합니다.
-- **메타 정보(SEO)**: `index.html`의 `<title>`, `<meta name="description">`을 배포 환경에 맞게 조정합니다.
-- **GitHub Pages 등 서브 경로 배포**: `vite.config.ts`에 `base: '/저장소이름/'`을 추가합니다.
-
-## 라이선스
-
-개인 포트폴리오 용도로 사용하는 저장소입니다. 코드 재사용 시 출처를 명시하는 것을 권장합니다.
+내용을 바꿀 때는 각 폴더의 `data/` 만 고치면 됩니다. 두 곳에 있는 값은 같이 고칩니다.
+- 사례의 제목·한 문장·기간: 목록(`pages/home/work/data`)과 본문(`pages/case/data`)
+- 이메일·GitHub·블로그 주소: 첫 화면(`pages/home/hero/data`)과 연락(`pages/home/contact/data`)

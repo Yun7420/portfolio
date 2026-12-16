@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+/* 테마: <html data-theme="dark|light">. 기본은 라이트(12-16 사용자 결정 · 아이덴티티 색: 녹색), 토글로 다크 */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * 색 규칙
+ * - 바탕·글자는 녹색 기운이 아주 살짝 도는 무채색 (h 165)
+ * - 녹색(brand)은 "지금 여기 / 결과 / 클릭할 수 있음" 에만 쓴다
+ * - 전(before) 값은 회색, 후(after) 값은 녹색 — 차트·숫자 모두 같은 규칙
+ */
+:root {
+  color-scheme: light;
+  --bg: oklch(0.985 0.003 165);
+  --bg-glow: oklch(0.93 0.05 160 / 0.6);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.965 0.004 165);
+  --fg: oklch(0.2 0.01 165);
+  --fg-muted: oklch(0.47 0.012 165);
+  --fg-subtle: oklch(0.6 0.01 165);
+  --line: oklch(0.91 0.006 165);
+  --line-strong: oklch(0.84 0.008 165);
+  --brand: oklch(0.5 0.13 160);
+  --brand-solid: oklch(0.5 0.13 160);
+  --brand-soft: oklch(0.95 0.04 160);
+  --brand-fg: oklch(1 0 0);
+  --before: oklch(0.72 0.01 165);
+  --after: oklch(0.55 0.13 160);
+  --warn: oklch(0.55 0.14 65);
+  --warn-soft: oklch(0.96 0.05 80);
+  --bad: oklch(0.55 0.19 27);
+  --bad-soft: oklch(0.96 0.03 25);
+  --info: oklch(0.52 0.12 240);
+  --code-bg: oklch(0.97 0.004 165);
+  --shadow: 0 1px 2px oklch(0.2 0.01 165 / 0.06), 0 8px 24px -12px oklch(0.2 0.01 165 / 0.12);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: oklch(0.155 0.006 165);
+  --bg-glow: oklch(0.42 0.1 160 / 0.22);
+  --surface: oklch(0.195 0.007 165);
+  --surface-2: oklch(0.235 0.008 165);
+  --fg: oklch(0.96 0.004 165);
+  --fg-muted: oklch(0.74 0.01 165);
+  --fg-subtle: oklch(0.6 0.01 165);
+  --line: oklch(1 0 0 / 0.08);
+  --line-strong: oklch(1 0 0 / 0.14);
+  /* 어두운 카드 위 작은 녹색 글자도 읽히도록 글자용은 밝게, 칠한 면은 짙게 + 흰 글자 */
+  --brand: oklch(0.76 0.15 160);
+  --brand-solid: oklch(0.52 0.13 160);
+  --brand-soft: oklch(0.4 0.09 160 / 0.28);
+  --brand-fg: oklch(1 0 0);
+  --before: oklch(0.45 0.01 165);
+  --after: oklch(0.72 0.15 160);
+  --warn: oklch(0.8 0.13 75);
+  --warn-soft: oklch(0.42 0.09 70 / 0.3);
+  --bad: oklch(0.72 0.17 25);
+  --bad-soft: oklch(0.42 0.1 25 / 0.3);
+  --info: oklch(0.74 0.11 240);
+  --code-bg: oklch(0.17 0.006 165);
+  --shadow: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 12px 32px -16px oklch(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-solid: var(--brand-solid);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+  --color-before: var(--before);
+  --color-after: var(--after);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-code: var(--code-bg);
+  --shadow-card: var(--shadow);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: 'ss06';
+  }
+  ::selection {
+    background: var(--brand-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  /* 코드는 글자 그대로 보이게 (JetBrains Mono 합자 끔: => 가 ⇒ 로 보이지 않게) */
+  .code-plain {
+    font-variant-ligatures: none;
+    font-feature-settings: 'liga' 0, 'calt' 0;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .glow {
+    background:
+      radial-gradient(60rem 28rem at 50% -8rem, var(--bg-glow), transparent 70%),
+      var(--bg);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
