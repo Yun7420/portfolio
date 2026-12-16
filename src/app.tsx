@@ -66,8 +66,8 @@ export function App() {
   }, [route.page, route.section, key])
 
   return (
-    <div className="mx-auto max-w-[76rem] px-5 sm:px-8 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-16">
-      <aside className="pt-8 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-rule lg:py-16 lg:pr-10">
+    <div className="mx-auto max-w-[82rem] lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-10 lg:px-8">
+      <aside className="px-5 pt-8 pb-6 sm:px-8 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:px-0 lg:py-16">
         <a href="#/" className="block">
           <img src="/profile.jpg" alt="" width={64} height={64} className="size-16 rounded-full object-cover" />
           <p className="mt-5 text-[22px] font-bold tracking-[-0.02em]">{profile.name}</p>
@@ -91,10 +91,10 @@ export function App() {
           <a className="text-ink-2 hover:text-ink" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
           <a className="text-ink-2 hover:text-ink" href={profile.blog} target="_blank" rel="noreferrer">기술 블로그</a>
         </div>
-        <hr className="mt-8 border-rule lg:hidden" />
+        
       </aside>
 
-      <div className="flex min-h-dvh flex-col lg:max-w-[46rem]">
+      <div className="flex min-h-dvh flex-col bg-paper px-5 sm:px-8 lg:max-w-[54rem] lg:border-x lg:border-rule lg:px-14">
         <main className="flex-1">
           {route.page === 'case' ? (
             <CasePage id={route.id} />

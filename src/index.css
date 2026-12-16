@@ -9,7 +9,8 @@
   --color-rule: #e6e6ea;
   --color-rule-2: #d4d4da;
   --color-paper: #ffffff;
-  --color-paper-2: #f6f6f8;
+  --color-paper-2: #f4f4f6;
+  --color-paper-3: #ebebee;
   --color-accent: #1f4fd8;
 }
 
@@ -19,7 +20,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-paper text-ink font-sans antialiased;
+    @apply bg-paper-2 text-ink font-sans antialiased;
     font-feature-settings: 'ss06';
   }
   h1, h2, h3 {
