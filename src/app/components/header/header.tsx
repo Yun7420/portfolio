@@ -1,53 +1,21 @@
-import { useState } from 'react'
-import { Menu, Moon, Sun, X } from 'lucide-react'
-import { cn, hrefSection, type Route, type Theme } from '@/shared'
+import { Moon, Sun } from 'lucide-react'
+import type { Theme } from '@/shared'
 import { owner } from '../../data'
-import { navItems } from '../../nav'
 
-type Props = { route: Route; active: string; theme: Theme; onToggleTheme: () => void }
+type Props = { theme: Theme; onToggleTheme: () => void }
 
-/** 위쪽 메뉴 — 이름, 섹션 링크, 테마 버튼 */
-export function Header({ route, active, theme, onToggleTheme }: Props) {
-  const [menu, setMenu] = useState(false)
-  const isHome = route.name === 'home'
-
+/** 위쪽 — 이름과 테마 버튼 */
+export function Header({ theme, onToggleTheme }: Props) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-4xl items-center gap-6 px-5 sm:px-8">
+    <header className="border-b border-line">
+      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-5 sm:px-8">
         <a href="#/" className="text-[15px] font-semibold tracking-tight">
           {owner.nameKo}
         </a>
-
-        <nav aria-label="페이지" className="ml-auto hidden items-center gap-5 md:flex">
-          {navItems.map((n) => {
-            const on = isHome && active === n.id
-            return (
-              <a key={n.id} href={hrefSection(n.id)} aria-current={on ? 'true' : undefined} className={cn('text-[14px] transition-colors', on ? 'text-fg' : 'text-muted hover:text-fg')}>
-                {n.label}
-              </a>
-            )
-          })}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <button onClick={onToggleTheme} aria-label={theme === 'dark' ? '밝은 화면으로' : '어두운 화면으로'} className="rounded-md p-2 text-muted hover:text-fg">
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          <button onClick={() => setMenu((v) => !v)} aria-label={menu ? '메뉴 닫기' : '메뉴 열기'} aria-expanded={menu} className="rounded-md p-2 text-muted hover:text-fg md:hidden">
-            {menu ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
+        <button onClick={onToggleTheme} aria-label={theme === 'dark' ? '밝은 화면으로' : '어두운 화면으로'} className="rounded-md p-2 text-muted hover:text-fg">
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
       </div>
-
-      {menu && (
-        <nav aria-label="페이지" className="border-t border-line px-5 py-3 md:hidden">
-          {navItems.map((n) => (
-            <a key={n.id} href={hrefSection(n.id)} onClick={() => setMenu(false)} className="block py-2.5 text-[15px] text-muted hover:text-fg">
-              {n.label}
-            </a>
-          ))}
-        </nav>
-      )}
     </header>
   )
 }
