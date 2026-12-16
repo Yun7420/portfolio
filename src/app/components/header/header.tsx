@@ -21,7 +21,7 @@ export function Header({ route, active, theme, onToggleTheme }: Props) {
 
   return (
     <header className={cn('sticky top-0 z-40 transition-colors', scrolled || menu ? 'border-b border-line bg-bg/85 backdrop-blur-md' : 'border-b border-transparent')}>
-      <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-8">
         <a href="#/" className="group flex items-center gap-2.5">
           <span className="size-2 rounded-full bg-brand shadow-[0_0_12px_var(--brand)]" />
           <span className="text-[16px] font-semibold tracking-tight">{owner.nameKo}</span>
