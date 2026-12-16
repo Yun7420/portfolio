@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { CasePage } from './case-page'
 import { profile } from './data/profile'
 import { About } from './sections/about'
@@ -11,7 +11,7 @@ import { Projects } from './sections/projects'
 const year = new Date().getFullYear()
 
 const nav = [
-  ['work', '사례'],
+  ['work', '대표 사례'],
   ['projects', '프로젝트'],
   ['experience', '경력'],
   ['about', '일하는 방식'],
@@ -31,9 +31,29 @@ function parse(hash: string) {
   return head === 'case' && id ? { page: 'case' as const, id } : { page: 'home' as const, section: head }
 }
 
+/** 홈에서 화면 위쪽에 걸린 섹션 — 왼쪽 메뉴의 현재 위치 표시용 */
+function useActive(enabled: boolean) {
+  const [active, setActive] = useState('')
+  useEffect(() => {
+    if (!enabled) return
+    const els = nav.map(([id]) => document.getElementById(id)).filter((e): e is HTMLElement => Boolean(e))
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+        if (hit) setActive(hit.target.id)
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    )
+    els.forEach((e) => io.observe(e))
+    return () => io.disconnect()
+  }, [enabled])
+  return enabled ? active : ''
+}
+
 export function App() {
   const route = parse(useHash())
   const key = route.page === 'case' ? `case/${route.id}` : route.section
+  const active = useActive(route.page === 'home')
 
   useEffect(() => {
     if (route.page === 'case') {
@@ -46,43 +66,54 @@ export function App() {
   }, [route.page, route.section, key])
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[50rem] flex-col px-5 sm:px-6">
-      <header className="flex h-16 items-center justify-between">
-        <a href="#/" className="text-[15px] font-semibold tracking-[-0.01em]">
-          {profile.name}
+    <div className="mx-auto max-w-[76rem] px-5 sm:px-8 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-16">
+      <aside className="pt-8 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-rule lg:py-16 lg:pr-10">
+        <a href="#/" className="block">
+          <img src="/profile.jpg" alt="" width={64} height={64} className="size-16 rounded-full object-cover" />
+          <p className="mt-5 text-[22px] font-bold tracking-[-0.02em]">{profile.name}</p>
+          <p className="mt-0.5 text-[14.5px] text-ink-3">{profile.role}</p>
         </a>
-        <nav className="flex gap-x-4 text-[14px] text-ink-3 sm:gap-x-5">
-          {nav.map(([id, label]) => (
-            <a key={id} href={`#/${id}`} className="transition-colors hover:text-ink">
-              {label}
-            </a>
-          ))}
+
+        <nav className="mt-8 flex gap-x-5 overflow-x-auto text-[14.5px] lg:mt-14 lg:flex-col lg:gap-y-3">
+          {nav.map(([id, label]) => {
+            const on = active === id
+            return (
+              <a key={id} href={`#/${id}`} aria-current={on ? 'true' : undefined} className={`flex shrink-0 items-center gap-3 transition-colors ${on ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
+                <span aria-hidden className={`hidden h-px bg-ink transition-all lg:block ${on ? 'w-6' : 'w-0'}`} />
+                {label}
+              </a>
+            )
+          })}
         </nav>
-      </header>
 
-      <main className="flex-1">
-        {route.page === 'case' ? (
-          <CasePage id={route.id} />
-        ) : (
-          <>
-            <Intro />
-            <Cases />
-            <Projects />
-            <Experience />
-            <About />
-            <Contact />
-          </>
-        )}
-      </main>
+        <div className="mt-8 hidden flex-col gap-y-2 text-[14px] lg:mt-auto lg:flex">
+          <a className="text-ink-2 hover:text-ink" href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a className="text-ink-2 hover:text-ink" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+          <a className="text-ink-2 hover:text-ink" href={profile.blog} target="_blank" rel="noreferrer">기술 블로그</a>
+        </div>
+        <hr className="mt-8 border-rule lg:hidden" />
+      </aside>
 
-      <footer className="flex flex-wrap items-center justify-between gap-y-2 border-t border-rule py-8 text-[13.5px] text-ink-3">
-        <span>© {year} {profile.name}</span>
-        <span className="flex gap-x-4">
-          <a className="hover:text-ink" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-          <a className="hover:text-ink" href={profile.blog} target="_blank" rel="noreferrer">블로그</a>
-          <a className="hover:text-ink" href="https://github.com/Yun7420/portfolio" target="_blank" rel="noreferrer">소스</a>
-        </span>
-      </footer>
+      <div className="flex min-h-dvh flex-col lg:max-w-[46rem]">
+        <main className="flex-1">
+          {route.page === 'case' ? (
+            <CasePage id={route.id} />
+          ) : (
+            <>
+              <Intro />
+              <Cases />
+              <Projects />
+              <Experience />
+              <About />
+              <Contact />
+            </>
+          )}
+        </main>
+        <footer className="flex flex-wrap items-center justify-between gap-y-2 border-t border-rule py-8 text-[13.5px] text-ink-3">
+          <span>© {year} {profile.name}</span>
+          <a className="hover:text-ink" href="https://github.com/Yun7420/portfolio" target="_blank" rel="noreferrer">이 사이트의 소스</a>
+        </footer>
+      </div>
     </div>
   )
 }

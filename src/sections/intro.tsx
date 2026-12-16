@@ -1,24 +1,21 @@
 import { profile } from '../data/profile'
 
+/** 오른쪽 본문의 첫 화면 — 한 문장과 숫자 3개. 읽히기보다 보이게 */
 export function Intro() {
   return (
-    <section className="pt-16 pb-20 sm:pt-24 sm:pb-24">
-      <img src="/profile.jpg" alt="" width={72} height={72} className="size-[72px] rounded-full object-cover" />
-      <h1 className="mt-6 text-[38px] font-bold tracking-[-0.02em] sm:text-[44px]">{profile.name}</h1>
-      <p className="mt-2 text-[17px] text-ink-3">{profile.role}</p>
-      <div className="mt-10 space-y-5">
-        <p className="text-[19px] leading-[1.7] font-medium text-ink sm:text-[20px]">{profile.intro[0]}</p>
-        {profile.intro.slice(1).map((p) => (
-          <p key={p} className="text-[16px] leading-[1.85] text-ink-2">
-            {p}
-          </p>
+    <section className="pt-10 pb-16 lg:pt-24 lg:pb-20">
+      <p className="max-w-[34rem] break-keep text-[24px] leading-[1.5] font-semibold tracking-[-0.015em] sm:text-[28px]">{profile.lead}</p>
+      <ul className="num mt-12 grid grid-cols-1 gap-y-6 border-t border-rule pt-8 sm:grid-cols-3 sm:gap-x-8">
+        {profile.highlights.map((h) => (
+          <li key={h.caseId}>
+            <a href={`#/case/${h.caseId}`} className="group block">
+              <p className="text-[30px] font-semibold tracking-[-0.02em] group-hover:text-accent">{h.value}</p>
+              <p className="mt-1 text-[14.5px] text-ink-2">{h.label}</p>
+              <p className="text-[13px] text-ink-3">{h.note}</p>
+            </a>
+          </li>
         ))}
-      </div>
-      <p className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-        <a className="link" href={`mailto:${profile.email}`}>{profile.email}</a>
-        <a className="link" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-        <a className="link" href={profile.blog} target="_blank" rel="noreferrer">기술 블로그</a>
-      </p>
+      </ul>
     </section>
   )
 }
