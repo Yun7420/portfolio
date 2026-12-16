@@ -5,7 +5,7 @@ import { useActiveSection, useRoute, useTheme } from '@/shared'
 import { Footer, Header } from './components'
 import { sectionIds } from './nav'
 
-/** 전체 틀 — 위쪽 메뉴, 주소에 맞는 페이지, 바닥글. 홈은 섹션마다 가로 띠를 가지므로 폭 제한을 섹션이 맡는다 */
+/** 전체 틀 — 위쪽 메뉴, 주소에 맞는 페이지, 바닥글. 홈·사례 모두 같은 글 폭(max-w-3xl) */
 export function App() {
   const route = useRoute()
   const { theme, toggle } = useTheme()
@@ -26,7 +26,7 @@ export function App() {
         본문으로 건너뛰기
       </a>
       <Header route={route} active={active} theme={theme} onToggleTheme={toggle} />
-      <main id="main">{route.name === 'case' ? <div className="mx-auto max-w-5xl px-5 sm:px-8"><CasePage id={route.id} /></div> : <HomePage />}</main>
+      <main id="main">{route.name === 'case' ? <div className="mx-auto max-w-3xl px-5 sm:px-8"><CasePage id={route.id} /></div> : <HomePage />}</main>
       <Footer />
     </div>
   )
