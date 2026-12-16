@@ -1,0 +1,7 @@
+// tsconfig.base.json — Path Alias (상대경로 ../../../ 대신)
+"paths": {
+  "@app/i18n": ["./lib/i18n/index.ts"],
+  "@app/types/*": ["./lib/types/*"],
+  "@app/design-system": ["./packages/design-system/src/index.ts"],
+  "@shared/*": ["./lib/utils/*"]
+}

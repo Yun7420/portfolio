@@ -1,0 +1,11 @@
+// (참고) hooks/useModal.ts — 같은 스택 개념을 Jotai atom 으로 옮긴 팀 버전
+export const useModal = () => {
+  const [stack, setStack] = useAtom(modalAtom);
+  const showModal = <T extends ModalType>(type: T, props: ModalPropsMap[T]) => {
+    return setStack((prev) => [...prev, { type, props }]);
+  };
+  const closeModal = () => {
+    return setStack((prev) => prev.slice(0, -1));
+  };
+  return { stack, showModal, closeModal };
+};

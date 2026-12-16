@@ -9,6 +9,8 @@ export type Project = {
   points: string[]
   stack: string
   cases?: string[]
+  /** 관련 코드 노트 id */
+  notes?: string[]
   links?: { label: string; href: string }[]
 }
 
@@ -41,6 +43,7 @@ export const projects: Project[] = [
     ],
     stack: 'Next.js → Rspack SPA · Module Federation · TypeScript · React Query · Jotai · Tailwind CSS · SSE · i18next · Axios · GA4 · Looker Studio',
     cases: ['usage', 'dedupe'],
+    notes: ['rerender-scope', 'input-vs-query', 'query-options', 'token-refresh', 'non-token-401', 'modal-stack', 'i18n-locales', 'feature-folder'],
   },
   {
     name: '안심예방접종 통합서비스',

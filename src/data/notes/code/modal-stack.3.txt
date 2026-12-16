@@ -1,0 +1,10 @@
+// App.tsx 적용
+<ModalProvider>
+  <Layout>
+    <Component {...pageProps} />
+  </Layout>
+</ModalProvider>
+
+// 페이지에서 호출 — 한 줄
+const { showModal } = useModal();
+showModal('alert', { title: '안내', description: '로그인이 필요합니다.', onConfirm: () => router.push('/login') });

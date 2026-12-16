@@ -6,13 +6,16 @@ import { Cases } from './sections/cases'
 import { Contact } from './sections/contact'
 import { Experience } from './sections/experience'
 import { Intro } from './sections/intro'
+import { Notes } from './sections/notes'
 import { Projects } from './sections/projects'
+import { NotePage } from './note-page'
 
 const year = new Date().getFullYear()
 
 const nav = [
   ['work', '대표 사례'],
   ['projects', '프로젝트'],
+  ['code', '코드 노트'],
   ['experience', '경력'],
   ['about', '일하는 방식'],
   ['contact', '연락'],
@@ -24,11 +27,13 @@ const sub = (cb: () => void) => {
 }
 const useHash = () => useSyncExternalStore(sub, () => window.location.hash, () => '')
 
-/** #/case/<id> 는 사례 페이지, 그 밖(#/work 같은 섹션 포함)은 홈 */
+/** #/case/<id> 는 사례 페이지, #/code/<id> 는 코드 노트, 그 밖(#/work 같은 섹션 포함)은 홈 */
 function parse(hash: string) {
   const path = hash.replace(/^#\/?/, '')
   const [head, id] = path.split('/')
-  return head === 'case' && id ? { page: 'case' as const, id } : { page: 'home' as const, section: head }
+  if (head === 'case' && id) return { page: 'case' as const, id }
+  if (head === 'code' && id) return { page: 'note' as const, id }
+  return { page: 'home' as const, section: head }
 }
 
 /** 홈에서 화면 위쪽에 걸린 섹션 — 왼쪽 메뉴의 현재 위치 표시용 */
@@ -52,11 +57,11 @@ function useActive(enabled: boolean) {
 
 export function App() {
   const route = parse(useHash())
-  const key = route.page === 'case' ? `case/${route.id}` : route.section
+  const key = route.page === 'home' ? route.section : `${route.page}/${route.id}`
   const active = useActive(route.page === 'home')
 
   useEffect(() => {
-    if (route.page === 'case') {
+    if (route.page !== 'home') {
       window.scrollTo({ top: 0 })
       return
     }
@@ -98,11 +103,14 @@ export function App() {
         <main className="flex-1">
           {route.page === 'case' ? (
             <CasePage id={route.id} />
+          ) : route.page === 'note' ? (
+            <NotePage id={route.id} />
           ) : (
             <>
               <Intro />
               <Cases />
               <Projects />
+              <Notes />
               <Experience />
               <About />
               <Contact />

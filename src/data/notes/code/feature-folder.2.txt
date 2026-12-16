@@ -1,0 +1,11 @@
+// records/index.ts — 기능의 바깥 입구
+export * from "./records-details";
+export * from "./records-template";
+export * from "./records-template-props";
+
+// records/components/index.ts
+export * from "./filter";
+export * from "./list";
+
+// records/store/index.ts
+export * from "./use-records-store";

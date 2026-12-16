@@ -1,0 +1,10 @@
+// 리렌더 최적화 — Context value 를 고정해 구독 컴포넌트가 불필요하게 다시 그려지지 않게
+const showModal = useCallback((type: ModalType, props: any) => {
+  setModalStack((prev) => [...prev, { type, props }]);
+}, []);
+
+const closeModal = useCallback(() => {
+  setModalStack((prev) => prev.slice(0, -1));
+}, []);
+
+const value = useMemo(() => ({ showModal, closeModal }), [showModal, closeModal]);

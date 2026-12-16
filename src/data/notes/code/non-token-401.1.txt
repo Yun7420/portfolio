@@ -1,0 +1,12 @@
+// shared/apis/api-error.ts
+/** 업무 거절. HTTP 401 로 오지만 인증 만료가 아니라 「현재 상태에서는 처리할 수 없습니다」.
+ *  로그아웃시키지 말고 서버 message 를 그대로 보여 줘야 한다. */
+export const API_CODE_BUSINESS_REJECT = ERR.BUSINESS_REJECT;
+
+// shared/apis/api.ts — 토큰을 갱신하면 풀리는 401 만 「토큰 에러」로
+const TOKEN_ERROR_CODES = new Set([ERR.TOKEN_MISSING, ERR.TOKEN_EXPIRED, ERR.TOKEN_INVALID]);
+const getErrorType = (error) => {
+  const code = error.response?.data?.code;
+  if (code != null) return TOKEN_ERROR_CODES.has(code) ? "TOKEN" : "GENERAL";
+  return error.response?.status === 401 ? "TOKEN" : "GENERAL"; // 서버 봉투가 없는 401 은 토큰 문제로
+};

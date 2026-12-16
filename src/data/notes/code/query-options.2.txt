@@ -1,0 +1,6 @@
+// shared/components/request-message-modal.tsx — 요청 처리 뒤 관련 쿼리 무효화
+// 성공이면 다음 단계로 넘어가고, 실패(이미 처리됨 등)여도 화면이 낡은 것이라 다시 받는다.
+onSettled: (_data, error) => {
+  if (getApiErrorKey(error) !== API_ERROR_KEY.DRAFT_EXPIRED) modalService.pop();
+  invalidateKeys.forEach((key) => { void queryClient.invalidateQueries(key); });
+},

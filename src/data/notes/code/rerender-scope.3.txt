@@ -1,0 +1,27 @@
+// [후] components/filter/search-filter/search-input.tsx — 자기 조각(inputKeyword)만 구독
+export const SearchInput = () => {
+  const { t } = useTranslation();
+  const { store, selector, actions } = useRecordsStore();
+  const inputKeyword = useSelectAtom(store, selector.inputKeyword);
+
+  return (
+    <TextInput
+      id="search"
+      value={inputKeyword}
+      setValue={(value) => actions.onChangeInputKeyword(value)}
+      onEnterKeyPress={() => actions.onChangeKeyword()}
+      ...
+    />
+  );
+};
+
+// components/filter/search-filter/search-button.tsx — 값을 읽지 않으니 store 가 바뀌어도 안 그려짐
+export const SearchButton = () => {
+  const { t } = useTranslation();
+  const { actions } = useRecordsStore();
+  return <Button label={t(`${NS}.search`)} onClick={() => actions.onChangeKeyword()} ... />;
+};
+
+// components/list/list-top.tsx — 총 건수만
+const { store, selector } = useRecordsStore();
+const paginationTotal = useSelectAtom(store, selector.paginationTotal);

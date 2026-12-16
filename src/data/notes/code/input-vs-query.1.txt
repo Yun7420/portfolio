@@ -1,0 +1,9 @@
+// store/config/actions.ts
+const onChangeInputKeyword = atom(null, (_, set, inputKeyword: string) => {
+  set(RecordsStoreInfo.store, (prev) => ({ ...prev, inputKeyword })); // 타이핑: 입력값만 갱신
+});
+
+const onChangeKeyword = atom(null, (get, set) => {
+  const inputKeyword = get(RecordsStoreInfo.store).inputKeyword;
+  set(RecordsStoreInfo.store, (prev) => ({ ...prev, keyword: inputKeyword, page: 1 })); // 실행: 조회값 확정 + 1페이지
+});

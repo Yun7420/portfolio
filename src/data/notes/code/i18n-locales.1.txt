@@ -1,0 +1,14 @@
+// lib/i18n/resources.ts — 로케일 10개를 한 곳에 등록
+import de from './locales/de/common.json';
+import en from './locales/en/common.json';
+// … es · et · fr · ja · ko · nl · ru · zh 동일
+export const defaultLanguage = 'ko' as const;
+
+export const supportedLanguages = ['ko','en','ja','ru','de','es','et','fr','nl','zh'] as const;
+export type SupportedLanguage = (typeof supportedLanguages)[number];
+
+export const resources = {
+  ko: { common: ko }, en: { common: en }, ja: { common: ja }, ru: { common: ru },
+  de: { common: de }, es: { common: es }, et: { common: et }, fr: { common: fr },
+  nl: { common: nl }, zh: { common: zh },
+} as const;

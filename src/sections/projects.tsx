@@ -1,4 +1,5 @@
 import { findCase } from '../data/cases'
+import { findNote } from '../data/notes'
 import { projects } from '../data/projects'
 import { Dash, Section } from '../ui'
 
@@ -45,6 +46,20 @@ export function Projects() {
                     {l.label}
                   </a>
                 ))}
+              </p>
+            )}
+            {p.notes && (
+              <p className="mt-2 text-[14.5px] leading-[1.9] text-ink-3">
+                코드 노트 ·{' '}
+                {p.notes.map((id, k) => {
+                  const n = findNote(id)
+                  return n ? (
+                    <span key={id}>
+                      {k > 0 && <span> · </span>}
+                      <a className="link" href={`#/code/${id}`}>{n.title}</a>
+                    </span>
+                  ) : null
+                })}
               </p>
             )}
           </article>

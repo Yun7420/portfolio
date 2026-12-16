@@ -1,0 +1,47 @@
+// context/modalContext.tsx — ModalProvider · useModal
+type ModalType = 'alert' | 'confirm' | 'active';
+
+interface ModalItem {
+  type: ModalType;
+  props: any;
+}
+
+const ModalContext = createContext<ModalContextType | null>(null);
+
+export const ModalProvider = ({ children }: { children: ReactNode }) => {
+  const [modalStack, setModalStack] = useState<ModalItem[]>([]);
+
+  const showModal = (type: ModalType, props: any) => {
+    setModalStack((prev) => [...prev, { type, props }]);
+  };
+
+  const closeModal = () => {
+    setModalStack((prev) => prev.slice(0, -1));
+  };
+
+  const modalComponentMap: Record<ModalType, React.FC<any>> = {
+    alert: AlertModal,
+    confirm: ConfirmModal,
+    active: ActiveModal,
+  };
+
+  return (
+    <ModalContext.Provider value={{ showModal, closeModal }}>
+      {children}
+      {modalStack.map((modal, index) => {
+        const ModalComponent = modalComponentMap[modal.type];
+        return (
+          <div key={index} style={{ zIndex: 1000 + index, /* ... */ }}>
+            <ModalComponent {...modal.props} onClose={closeModal} />
+          </div>
+        );
+      })}
+    </ModalContext.Provider>
+  );
+};
+
+export const useModal = () => {
+  const ctx = useContext(ModalContext);
+  if (!ctx) throw new Error('useModal must be used within ModalProvider');
+  return ctx;
+};

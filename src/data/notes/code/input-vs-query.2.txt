@@ -1,0 +1,13 @@
+// components/filter/search-filter/search-input.tsx — 입력창은 inputKeyword 만 구독
+const inputKeyword = useSelectAtom(store, selector.inputKeyword);
+<TextInput
+  value={inputKeyword}
+  setValue={(value) => actions.onChangeInputKeyword(value)}
+  onEnterKeyPress={() => actions.onChangeKeyword()}
+/>
+
+// search-button.tsx — 버튼은 값을 구독하지 않음(타이핑해도 버튼은 리렌더 0)
+<Button onClick={() => actions.onChangeKeyword()} />
+
+// hooks/use-records-template.ts — 조회 훅은 확정값 keyword 만 queryKey 에 넣는다
+queryKey: [dateType, dateRange, keyword, page, limit]

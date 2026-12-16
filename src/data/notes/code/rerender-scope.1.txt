@@ -1,0 +1,30 @@
+// [전] pages/records/index.tsx — 페이지 컴포넌트 하나가 모든 상태를 들고 있었다 (762줄 중 일부)
+const [form, setForm] = useState({
+  orgId, recordId: 0, userId: 0, itemName: '', siteName: '',
+  siteGroup: '', userName: '', code: '', region: '', staffName: '',
+  sentFlag: '', limit: 10, offset: 1, order: 'DESC',
+});
+const [list, setList] = useState([]);
+const [totalCount, setTotalCount] = useState(0);
+const [filter, setFilter] = useState([]);
+const [search, setSearch] = useState({
+  userName: '', itemName: '', code: '', siteName: '', region: '', siteGroup: '', staffName: '',
+});
+const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+// ...
+useEffect(() => {
+  if (!orgId) return;
+  listData();
+}, [orgId, form, listData]);
+
+return (
+  <BodyWrap>
+    <FilterTable>
+      ...
+      <StyledInput
+        onKeyDown={handleEnter}
+        id={field}
+        value={search[field]}
+        onChange={(e) => handleChange(field, e.target.value)}   // ← 한 글자마다 페이지 전체 setState
+        placeholder={placeholder}
+      />

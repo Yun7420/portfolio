@@ -1,0 +1,14 @@
+// api/use-records-api.ts (목록)
+return useQuery({
+  queryKey: [...RECORDS_QUERY_KEY, queryKeyParams],
+  queryFn: ...,
+  staleTime: 30 * 1000,        // 자주 바뀌는 데이터라 30초만 신선
+  cacheTime: 5 * 60 * 1000,
+  refetchOnWindowFocus: false, // 탭 복귀 재조회 차단
+  refetchOnReconnect: true,    // 네트워크 복구 때만 다시
+  keepPreviousData: true,      // 페이지 전환 중 이전 목록 유지 → 깜빡임 없음
+  retry: 1,
+});
+
+// records-details/use-records-details-api.ts (상세)
+enabled: queryKeyParams.recordId > 0, // 유효한 id 가 있을 때만 요청

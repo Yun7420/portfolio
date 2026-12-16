@@ -1,0 +1,4 @@
+// shared/jotai/hooks/use-select-atom.ts — 공용 유틸
+export const useSelectAtom = <T, Slice>(anAtom: Atom<T>, keyFn: (v: T, prevSlice?: Slice) => Slice) => {
+  return useAtomValue(selectAtom(anAtom, keyFn));   // 조각 값이 같으면(Object.is) 다시 그리지 않음
+};

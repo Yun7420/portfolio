@@ -1,0 +1,7 @@
+records/
+├ api/        index.ts · use-records-api.ts
+├ components/ index.ts · filter/ · list/
+├ hooks/      index.ts · use-records-columns.tsx · use-records-list-session.ts · use-records-options.ts · use-records-template.ts
+├ store/      index.ts · use-records-store.ts · config/{store,selector,actions}.ts
+├ records-details/ · utils/
+├ index.ts · records-template.tsx · records-template-props.ts

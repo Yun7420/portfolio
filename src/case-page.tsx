@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { cases, findCase, type Chart } from './data/cases'
+import { notesForCase } from './data/notes'
 
 function H2({ children }: { children: string }) {
   return <h2 className="text-[20px] font-semibold tracking-[-0.01em]">{children}</h2>
@@ -78,6 +79,7 @@ export function CasePage({ id }: { id: string }) {
   }
   const i = cases.findIndex((x) => x.id === c.id)
   const next = cases[(i + 1) % cases.length]
+  const related = notesForCase(c.id)
 
   return (
     <article className="pt-12 pb-20 sm:pt-16">
@@ -190,6 +192,19 @@ export function CasePage({ id }: { id: string }) {
             ))}
           </dl>
         </Block>
+
+        {related.length > 0 && (
+          <Block title="관련 코드 노트">
+            <ul className="space-y-2 text-[15px]">
+              {related.map((n) => (
+                <li key={n.id}>
+                  <a className="link" href={`#/code/${n.id}`}>{n.title}</a>
+                  <span className="text-ink-3"> · {n.oneLine}</span>
+                </li>
+              ))}
+            </ul>
+          </Block>
+        )}
 
         <p className="border-t border-rule pt-10 text-[15px]">
           다음 사례 · <a className="link" href={`#/case/${next.id}`}>{next.title}</a>

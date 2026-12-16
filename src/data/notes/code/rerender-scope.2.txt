@@ -1,0 +1,56 @@
+// [후] store/config/store.ts — 원본 atom 하나 + 초기값
+export type RecordsState = {
+  dateType: string;
+  periodPreset: PeriodPreset;
+  dateRange: string[];
+  inputKeyword: string;   // 타이핑 중인 값
+  keyword: string;        // 조회에 쓰는 값
+  page: number;
+  limit: number;
+  rows: RecordRow[];
+  pagination: Pagination;
+};
+// ... initialState ...
+const RecordsStore = atom<RecordsState>(initialState);
+export const RecordsStoreInfo = { store: RecordsStore, initialState };
+
+// store/config/selector.ts — 컴포넌트가 꺼내 쓸 "조각" 목록
+export const RecordsSelector = {
+  dateType: (s: RecordsState) => s.dateType,
+  periodPreset: (s: RecordsState) => s.periodPreset,
+  dateRange: (s: RecordsState) => s.dateRange,
+  inputKeyword: (s: RecordsState) => s.inputKeyword,
+  keyword: (s: RecordsState) => s.keyword,
+  page: (s: RecordsState) => s.page,
+  limit: (s: RecordsState) => s.limit,
+  rows: (s: RecordsState) => s.rows,
+  pagination: (s: RecordsState) => s.pagination,
+  paginationTotal: (s: RecordsState) => s.pagination.total,
+  paginationTotalPages: (s: RecordsState) => s.pagination.totalPages,
+  paginationPage: (s: RecordsState) => s.pagination.page,
+};
+
+// store/config/actions.ts — 입력값과 조회값을 나누는 핵심 (쓰기 전용 atom)
+const onChangeInputKeyword = atom(null, (_, set, inputKeyword: string) => {
+  set(RecordsStoreInfo.store, (prev) => ({ ...prev, inputKeyword }));
+});
+
+const onChangeKeyword = atom(null, (get, set) => {
+  const inputKeyword = get(RecordsStoreInfo.store).inputKeyword;
+  set(RecordsStoreInfo.store, (prev) => ({
+    ...prev,
+    keyword: inputKeyword,   // 검색 버튼·엔터 때만 조회값으로 복사
+    page: 1,
+  }));
+});
+
+// store/use-records-store.ts — 셋을 묶어서 돌려준다
+export function useRecordsStore() {
+  const { store, initialState } = RecordsStoreInfo;
+  return {
+    store,
+    initialState,
+    selector: RecordsSelector,
+    actions: createActions<typeof RecordsActions>(RecordsActions), // 전부 useSetAtom → 쓰기만 하면 재렌더 X
+  };
+}

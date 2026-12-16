@@ -1,0 +1,19 @@
+// hooks/use-header.ts — 헤더에서 언어 선택
+const languageHandleChange = (language: string): void => {
+  localStorage.setItem("lang", language);
+  i18n.changeLanguage(language);
+  window.location.reload();   // remote 마다 i18next 사본이 있어 새로고침으로 한 번에 맞춘다
+};
+
+// app.tsx — 앱 시작 시 저장된 언어 복원 + <html lang> 맞추기
+useEffect(() => {
+  const savedLang = localStorage.getItem("lang");
+  if (savedLang) i18n.changeLanguage(savedLang);
+}, []);
+useEffect(() => {
+  document.documentElement.lang = i18n.language?.slice(0, 2) || "ko";
+}, [i18n.language]);
+
+// api.ts — API 요청에도 언어를 실어 서버 메시지도 같은 언어로
+const lang = getLanguage();            // localStorage 값, 없으면 "ko"
+lang && config.headers.set("Accept-Language", lang);

@@ -1,0 +1,73 @@
+/*
+ * 아래 두 모듈 변수는 「앱 전체에 하나」가 아니라 「번들 하나에 하나」다.
+ *
+ * `@shared` 는 번들러 설정이 거는 단순 경로 alias 이고, 모듈 페더레이션
+ * shared 목록(react · react-dom · emotion · jotai · i18next · react-query)에는
+ * 들어 있지 않다. 그래서 이 파일을 import 하는 리모트는 저마다 axios
+ * 인스턴스와 이 상태를 따로 하나씩 번들한다.
+ *
+ * 결과적으로 토큰 갱신 중복 방지(sharedRefreshAccess)와 로그아웃 1회 보장
+ * (isHandlingSessionExpiry)은 **리모트 단위**로만 동작한다. 한 화면에 여러
+ * 리모트가 떠 있고 동시에 401 이 나면 갱신 요청이 리모트 수만큼 나갈 수 있다.
+ * 앱 전역으로 묶으려면 이 모듈을 shared singleton 으로 올려야 한다.
+ */
+let sharedRefreshAccess: Promise<string> | null = null;
+let isHandlingSessionExpiry = false;
+
+// 로그아웃 1회
+const onLogout = (): void => {
+  if (isHandlingSessionExpiry) {
+    return;
+  }
+  isHandlingSessionExpiry = true;
+  sharedRefreshAccess = null;
+  clearAuthArtifacts();
+  window.location.replace("/login");
+};
+
+// 토큰 오류 코드 구분
+// 토큰을 갱신하면 풀리는 401 코드: 토큰 없음 · 만료 · 무효.
+// 권한 없음 · 업무 거절 같은 나머지 401 은 갱신해도 같은 401 이 와서
+// 재시도 끝에 로그아웃으로 빠지므로 일반 에러로 돌려준다.
+const TOKEN_ERROR_CODES = new Set([ERR.TOKEN_MISSING, ERR.TOKEN_EXPIRED, ERR.TOKEN_INVALID]);
+
+const getErrorType = (error: AxiosError): "TOKEN" | "GENERAL" => {
+  const status = error.response?.status;
+  const code = (error.response?.data as { code?: number })?.code;
+  if (code != null) {
+    return TOKEN_ERROR_CODES.has(code) ? "TOKEN" : "GENERAL";
+  }
+  // 서버 봉투가 없는 401(게이트웨이 등)은 지금처럼 토큰 문제로 본다.
+  return status === 401 ? "TOKEN" : "GENERAL";
+};
+
+// single-flight — 진행 중인 재발급 Promise 하나를 모두가 함께 기다린다
+const refreshAccessToken = (): Promise<string> => {
+  if (sharedRefreshAccess) return sharedRefreshAccess;
+
+  sharedRefreshAccess = (async () => {
+    try {
+      const refresh = getRefreshToken();
+      if (!refresh) {
+        throw new Error("REFRESH_ERROR");
+      }
+      const body = await authApi.refresh(refresh);
+      const { code, data } = body;
+      if (code === ERR.OK) {
+        setToken(data.access);
+        if (data.refresh) {
+          setRefreshToken(data.refresh);
+        }
+        return data.access;
+      }
+      throw new Error("REFRESH_ERROR");
+    } catch (error) {
+      onLogout();
+      throw error;
+    }
+  })().finally(() => {
+    sharedRefreshAccess = null;
+  });
+
+  return sharedRefreshAccess;
+};
