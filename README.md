@@ -10,7 +10,7 @@
 
 ## 기술 스택
 
-React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · lucide-react
+React 19 · TypeScript · Vite 8 · Tailwind CSS 4
 
 ## 실행
 
