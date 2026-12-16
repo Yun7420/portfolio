@@ -24,8 +24,8 @@ export function Header({ route, active, theme, onToggleTheme }: Props) {
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-5 sm:px-8">
         <a href="#/" className="group flex items-center gap-2.5">
           <span className="size-2 rounded-full bg-brand shadow-[0_0_12px_var(--brand)]" />
-          <span className="text-[15px] font-semibold tracking-tight">{owner.nameKo}</span>
-          <span className="hidden text-[13px] text-subtle sm:inline">Frontend</span>
+          <span className="text-[16px] font-semibold tracking-tight">{owner.nameKo}</span>
+          <span className="hidden text-[14px] text-subtle sm:inline">Frontend</span>
         </a>
 
         <nav aria-label="페이지" className="ml-auto hidden items-center gap-1 md:flex">
@@ -53,7 +53,7 @@ export function Header({ route, active, theme, onToggleTheme }: Props) {
       {menu && (
         <nav aria-label="페이지" className="border-t border-line px-5 py-3 md:hidden">
           {navItems.map((n) => (
-            <a key={n.id} href={hrefSection(n.id)} onClick={() => setMenu(false)} className="block py-2.5 text-[15px] text-muted hover:text-fg">
+            <a key={n.id} href={hrefSection(n.id)} onClick={() => setMenu(false)} className="block py-2.5 text-[16px] text-muted hover:text-fg">
               {n.label}
             </a>
           ))}

@@ -14,7 +14,7 @@ export function AboutSection() {
           <li key={e.key} className="grid gap-x-10 gap-y-4 border-b border-line py-10 sm:grid-cols-[3rem_16rem_1fr]">
             <span className="num font-mono text-sm text-subtle">{String(i + 1).padStart(2, '0')}</span>
             <h3 className="text-lg font-bold tracking-tight sm:text-xl">{e.title}</h3>
-            <div className="min-w-0 space-y-4 text-[15px] leading-[1.85] text-muted">
+            <div className="min-w-0 space-y-4 text-[16px] leading-[1.85] text-muted">
               {e.paragraphs.map((p, pi) => (
                 <p key={pi}>{p}</p>
               ))}

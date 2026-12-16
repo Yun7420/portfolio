@@ -14,7 +14,7 @@ export function Steps({ steps }: { steps: FlowStep[] }) {
               s.tone === 'brand' ? 'bg-brand' : s.tone === 'warn' ? 'bg-warn' : 'bg-line-strong',
             )}
           />
-          <p className="text-[15px] font-semibold">
+          <p className="text-[16px] font-semibold">
             <span className="num mr-2 font-mono text-xs text-subtle">{String(i + 1).padStart(2, '0')}</span>
             {s.title}
           </p>

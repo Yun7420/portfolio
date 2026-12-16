@@ -4,7 +4,7 @@ import type { CaseStudy } from '../../data'
 export function DetailsTable({ details }: { details: NonNullable<CaseStudy['details']> }) {
   return (
     <div className="mt-10">
-      <p className="text-[15px] font-semibold">{details.title}</p>
+      <p className="text-[16px] font-semibold">{details.title}</p>
       <dl className="mt-4 divide-y divide-line border-y border-line">
         {details.rows.map(([k, v]) => (
           <div key={k} className="grid gap-1 py-3.5 sm:grid-cols-[12rem_1fr] sm:gap-6">

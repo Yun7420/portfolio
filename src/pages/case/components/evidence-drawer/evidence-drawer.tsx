@@ -5,7 +5,7 @@ import { Drawer } from '@/shared'
 export function EvidenceDrawer({ c, open, onClose }: { c: CaseStudy; open: boolean; onClose: () => void }) {
   return (
     <Drawer open={open} onClose={onClose} title="측정 조건">
-      <p className="text-[13px] text-muted">「{c.title}」의 숫자를 이 조건으로 쟀습니다.</p>
+      <p className="text-[14px] text-muted">「{c.title}」의 숫자를 이 조건으로 쟀습니다.</p>
       <ol className="mt-5 space-y-4">
         {c.conditions.map((cond, i) => (
           <li key={cond} className="flex gap-3 text-[14px] leading-relaxed">

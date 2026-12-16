@@ -10,7 +10,7 @@ export function SectionTitle({ id, title, aside, children }: { id: string; title
         </h2>
         {aside && <span className="num text-sm text-subtle">{aside}</span>}
       </div>
-      {children && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{children}</p>}
+      {children && <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-muted">{children}</p>}
     </>
   )
 }

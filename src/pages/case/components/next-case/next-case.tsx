@@ -10,7 +10,7 @@ export function NextCase({ next }: { next: CaseStudy }) {
         {next.title}
         <ArrowRight size={24} className="transition-transform group-hover:translate-x-1" />
       </p>
-      <p className="mt-2 text-[15px] text-muted">{next.oneLine}</p>
+      <p className="mt-2 text-[16px] text-muted">{next.oneLine}</p>
     </a>
   )
 }

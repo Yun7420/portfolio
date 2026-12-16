@@ -11,7 +11,7 @@ export function Questions({ questions }: { questions: CaseStudy['questions'] }) 
             {q.q}
             <Plus size={16} className="ml-auto shrink-0 text-subtle transition-transform group-open:rotate-45" />
           </summary>
-          <p className="max-w-[66ch] pb-5 text-[15px] leading-[1.85] text-muted">{q.a}</p>
+          <p className="max-w-[66ch] pb-5 text-[16px] leading-[1.85] text-muted">{q.a}</p>
         </details>
       ))}
     </div>

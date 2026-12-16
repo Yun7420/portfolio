@@ -34,7 +34,7 @@ export function ContactSection() {
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:border-line-strong hover:text-fg"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[14px] text-muted transition-colors hover:border-line-strong hover:text-fg"
           aria-live="polite"
         >
           {copied ? <Check size={14} className="text-brand" /> : <Copy size={14} />}
@@ -49,7 +49,7 @@ export function ContactSection() {
               <p className="inline-flex items-center gap-1 font-semibold transition-colors group-hover:text-brand">
                 {l.label} <ArrowUpRight size={14} className="text-subtle transition-colors group-hover:text-brand" />
               </p>
-              <p className="mt-1 text-[13px] text-subtle">{l.caption}</p>
+              <p className="mt-1 text-[14px] text-subtle">{l.caption}</p>
             </a>
           </li>
         ))}

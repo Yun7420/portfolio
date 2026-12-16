@@ -11,11 +11,11 @@ export function ProofList() {
             <dt className="sr-only">{p.label}</dt>
             <dd className="num text-[28px] leading-none font-bold tracking-tight text-fg transition-colors group-hover:text-brand sm:text-[32px]">{p.value}</dd>
             <dd className="mt-3 text-sm text-fg/80">{p.label}</dd>
-            <dd className="mt-0.5 text-[13px] text-subtle">{p.note}</dd>
+            <dd className="mt-0.5 text-[14px] text-subtle">{p.note}</dd>
           </a>
         ))}
       </dl>
-      <p className="mt-6 text-[13px] text-subtle">숫자는 모두 실제로 측정한 값이고, 측정 조건은 각 사례 안에 적었습니다.</p>
+      <p className="mt-6 text-[14px] text-subtle">숫자는 모두 실제로 측정한 값이고, 측정 조건은 각 사례 안에 적었습니다.</p>
     </>
   )
 }

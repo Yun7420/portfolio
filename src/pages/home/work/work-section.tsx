@@ -11,7 +11,7 @@ export function WorkSection() {
         </h2>
         <span className="num text-sm text-subtle">{caseList.length}편</span>
       </div>
-      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">결과보다 「왜 그렇게 했는지」를 적었습니다. 고르지 않은 선택지와 한계도 함께요.</p>
+      <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-muted">결과보다 「왜 그렇게 했는지」를 적었습니다. 고르지 않은 선택지와 한계도 함께요.</p>
 
       <ol className="mt-10 border-t border-line">
         {caseList.map((c, i) => (

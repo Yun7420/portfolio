@@ -21,7 +21,7 @@ export function Bars({ chart }: { chart: BarSeries }) {
       <div className="space-y-3">
         {chart.items.map((item) => (
           <div key={item.label} className="grid grid-cols-[minmax(0,7.5rem)_1fr_auto] items-center gap-3 sm:grid-cols-[9.5rem_1fr_4.5rem]">
-            <span className="truncate text-[13px] text-muted">{item.label}</span>
+            <span className="truncate text-[14px] text-muted">{item.label}</span>
             <div className="h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={`${item.label} ${item.display ?? item.value + chart.unit}`}>
               <div
                 className={cn('h-full rounded-full', item.stage === 'before' && 'bg-before', item.stage === 'mid' && 'bg-after/45', item.stage === 'after' && 'bg-after')}

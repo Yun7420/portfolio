@@ -40,13 +40,13 @@ export function CasePage({ id }: { id: string }) {
         )}
 
         <Chapter label="Approach" title="어떻게 했나">
-          <p className="mb-6 max-w-[66ch] text-[15px] leading-relaxed text-muted">{c.flow.caption}</p>
+          <p className="mb-6 max-w-[66ch] text-[16px] leading-relaxed text-muted">{c.flow.caption}</p>
           <Steps steps={c.flow.steps} />
           {c.details && <DetailsTable details={c.details} />}
           {c.code && (
             <figure className="mt-10">
               <CodeBlock source={c.code.source} title={c.code.title} lang={c.code.lang} />
-              <figcaption className="mt-2 text-[13px] text-subtle">{c.code.note}</figcaption>
+              <figcaption className="mt-2 text-[14px] text-subtle">{c.code.note}</figcaption>
             </figure>
           )}
         </Chapter>
@@ -59,7 +59,7 @@ export function CasePage({ id }: { id: string }) {
               ))}
             </div>
           ) : (
-            <p className="max-w-[66ch] text-[15px] leading-relaxed text-muted">{c.conditions[0]}</p>
+            <p className="max-w-[66ch] text-[16px] leading-relaxed text-muted">{c.conditions[0]}</p>
           )}
         </Chapter>
 

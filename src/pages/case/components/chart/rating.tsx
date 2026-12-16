@@ -16,7 +16,7 @@ export function Rating({ chart }: { chart: RatingSeries }) {
       <div className="space-y-4">
         {chart.rows.map((r) => (
           <div key={r.label} className="space-y-1.5">
-            <div className="flex items-baseline justify-between text-[13px]">
+            <div className="flex items-baseline justify-between text-[14px]">
               <span className="font-medium">{r.label}</span>
               <span className="num text-muted">
                 good <b className="text-fg">{r.good}%</b> · poor <b className={r.poor === 0 ? 'text-brand' : 'text-bad'}>{r.poor}%</b>

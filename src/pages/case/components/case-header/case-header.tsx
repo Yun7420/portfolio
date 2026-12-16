@@ -17,16 +17,16 @@ export function CaseHeader({ c, index, onOpenEvidence }: { c: CaseStudy; index: 
       <dl className="relative mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 lg:grid-cols-4">
         {c.kpis.map((k) => (
           <div key={k.label}>
-            <dt className="text-[13px] text-subtle">{k.label}</dt>
+            <dt className="text-[14px] text-subtle">{k.label}</dt>
             <dd className="mt-2 flex flex-wrap items-baseline gap-x-2">
-              {k.before && <span className="num text-[15px] text-subtle">{k.before} →</span>}
+              {k.before && <span className="num text-[16px] text-subtle">{k.before} →</span>}
               <span className="num text-2xl font-bold tracking-tight text-brand">{k.after}</span>
             </dd>
-            {(k.delta || k.hint) && <dd className="mt-1 text-[13px] text-muted">{k.delta ?? k.hint}</dd>}
+            {(k.delta || k.hint) && <dd className="mt-1 text-[14px] text-muted">{k.delta ?? k.hint}</dd>}
           </div>
         ))}
       </dl>
-      <button onClick={onOpenEvidence} className="relative mt-8 inline-flex items-center gap-1.5 text-[13px] text-muted underline-offset-4 hover:text-brand hover:underline">
+      <button onClick={onOpenEvidence} className="relative mt-8 inline-flex items-center gap-1.5 text-[14px] text-muted underline-offset-4 hover:text-brand hover:underline">
         <FlaskConical size={14} /> 이 숫자는 어떻게 쟀나요 — 측정 조건 {c.conditions.length}가지
       </button>
     </header>

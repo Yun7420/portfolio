@@ -16,8 +16,8 @@
   --surface: oklch(0.985 0.002 248);
   --surface-2: oklch(0.965 0.004 248);
   --fg: oklch(0.24 0.012 248);
-  --fg-muted: oklch(0.48 0.014 248);
-  --fg-subtle: oklch(0.62 0.012 248);
+  --fg-muted: oklch(0.42 0.014 248);
+  --fg-subtle: oklch(0.55 0.012 248);
   --line: oklch(0.92 0.006 248);
   --line-strong: oklch(0.85 0.009 248);
   --brand: oklch(0.54 0.2 262);
@@ -42,8 +42,8 @@
   --surface: oklch(0.2 0.009 248);
   --surface-2: oklch(0.24 0.01 248);
   --fg: oklch(0.96 0.004 248);
-  --fg-muted: oklch(0.74 0.01 248);
-  --fg-subtle: oklch(0.6 0.01 248);
+  --fg-muted: oklch(0.78 0.01 248);
+  --fg-subtle: oklch(0.66 0.01 248);
   --line: oklch(1 0 0 / 0.08);
   --line-strong: oklch(1 0 0 / 0.14);
   /* 어두운 카드 위 작은 파란 글자도 읽히도록 글자용은 밝게, 칠한 면은 짙게 + 흰 글자 */

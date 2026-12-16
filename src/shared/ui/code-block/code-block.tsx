@@ -26,7 +26,7 @@ export function CodeBlock({ source, title, lang }: { source: string; title: stri
           <span className="truncate text-xs text-muted">{title}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] text-subtle uppercase">{lang}</span>
+          <span className="font-mono text-[12px] text-subtle uppercase">{lang}</span>
           <button onClick={copy} aria-label="코드 복사" className="rounded p-1 text-subtle hover:bg-surface-2 hover:text-fg">
             {copied ? <Check size={14} className="text-brand" /> : <Copy size={14} />}
           </button>
