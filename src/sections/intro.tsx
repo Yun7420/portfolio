@@ -3,7 +3,8 @@ import { profile } from '../data/profile'
 export function Intro() {
   return (
     <section className="pt-16 pb-20 sm:pt-24 sm:pb-24">
-      <h1 className="text-[38px] font-bold tracking-[-0.02em] sm:text-[44px]">{profile.name}</h1>
+      <img src="/profile.jpg" alt="" width={72} height={72} className="size-[72px] rounded-full object-cover" />
+      <h1 className="mt-6 text-[38px] font-bold tracking-[-0.02em] sm:text-[44px]">{profile.name}</h1>
       <p className="mt-2 text-[17px] text-ink-3">{profile.role}</p>
       <div className="mt-10 space-y-5">
         <p className="text-[19px] leading-[1.7] font-medium text-ink sm:text-[20px]">{profile.intro[0]}</p>
