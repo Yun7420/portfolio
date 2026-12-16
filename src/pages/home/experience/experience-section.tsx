@@ -14,14 +14,21 @@ export function ExperienceSection() {
                 {j.team} · {j.title}
               </p>
               {j.summary && <p className="mt-2 text-[15px] leading-[1.75] text-muted">{j.summary}</p>}
-              <div className="mt-3 space-y-4">
-                {j.groups.map((g, i) => (
-                  <div key={g.title ?? i}>
-                    {g.title && <p className="text-[15px] font-medium">{g.title}</p>}
-                    <Bullets items={g.items} className={g.title ? 'mt-1.5' : undefined} />
-                  </div>
-                ))}
-              </div>
+              {j.services && (
+                <p className="mt-1.5 text-[15px] leading-[1.75] text-muted">
+                  <span className="text-fg">맡은 서비스</span> {j.services.join(' · ')}
+                </p>
+              )}
+              {j.groups && (
+                <div className="mt-3 space-y-4">
+                  {j.groups.map((g, i) => (
+                    <div key={g.title ?? i}>
+                      {g.title && <p className="text-[15px] font-medium">{g.title}</p>}
+                      <Bullets items={g.items} className={g.title ? 'mt-1.5' : undefined} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </Row>
           </li>
         ))}
