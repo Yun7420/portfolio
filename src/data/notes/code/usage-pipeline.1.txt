@@ -1,0 +1,23 @@
+[로그인]
+  응답 org.id · org.isTest · role.type · role.name
+        │  AnalyticsTracker (기능 플래그 Provider 와 분리된 전역 컴포넌트)
+        ▼  gtag('set','user_properties', { org_id:"12", is_test:"false", role_type, role_name })
+[화면 이동마다]
+  실제 주소 /records/12345?name=hong  →  라우트 패턴 /records/[id]  (ID·쿼리 제거)
+        ▼  gtag('set', { page_location: origin + 패턴 })  + gtag('event','page_view')
+[① GA4 속성]  ← 운영 release 배포에만 측정 ID (스테이지·파일럿 수집 X)
+   보관 14개월 · Google 신호 X · 세부 위치 X · 보고 ID 기기 기반 · 향상된 측정은 조회·스크롤만
+   데이터 수정: 이메일 + URL 쿼리 키 26개 제거(2차 안전망) · GTM 미사용
+   맞춤 측정기준: org_id · is_test · role_type · role_name (사용자) / feature · page_type (이벤트)
+        │  GA4 안에는 숫자 ID 뿐 — 기관명 없음
+        ▼
+[② 구글 시트 「기관_매핑」]   org_id(일반 텍스트) | 기관명 | 기관 종류
+        ▼
+[③ Looker Studio 「기관별 기능 사용 현황」]
+   혼합 「GA4+기관」 = GA4 ⟕ 시트   (레프트 아우터, org_id = org_id)
+   필터 「운영_실기관만」 = [is_test = true 제외] AND [호스트 = 운영 도메인]
+   커뮤니티 시각화 사용 중지(외부 차트 코드로 데이터 유출 경로 차단)
+        ▼
+   표 A 메뉴 진입(참고): 이벤트 이름 = page_view   → 기관명 | 기관 종류 | 페이지 경로 | 이벤트 수
+   표 B 실제 사용(기준): 이벤트 이름 = feature_use → 기관명 | 기관 종류 | 기능 | 페이지 유형 | API 주소 | 이벤트 수 | 결과 건수
+   (이벤트 이름 필터가 없으면 session_start·scroll 등 자동 이벤트가 섞임)   → 사내 뷰어 공유

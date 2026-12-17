@@ -1,0 +1,58 @@
+// shared/analytics/gtag.ts (전체)
+type Gtag = (command: "event" | "set", ...args: unknown[]) => void;
+
+declare global {
+  interface Window {
+    gtag?: Gtag;
+  }
+}
+
+export type AnalyticsValue = string | number | boolean;
+
+export type AnalyticsParams = Readonly<Record<string, AnalyticsValue>>;
+
+export type AnalyticsPage = {
+  readonly path: string;
+  readonly title: string;
+};
+
+const DEBUG_STORAGE_KEY = "app:analytics-debug";
+
+const isDebugEnabled = (): boolean => {
+  try {
+    return localStorage.getItem(DEBUG_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+// 운영 빌드(gtag 주입)이거나 디버그 플래그가 켜졌을 때만 통계 코드가 일한다.
+export const isAnalyticsEnabled = (): boolean =>
+  typeof window !== "undefined" && (typeof window.gtag === "function" || isDebugEnabled());
+
+const callGtag = (command: "event" | "set", ...args: unknown[]): void => {
+  if (typeof window === "undefined") return;
+  if (isDebugEnabled()) console.debug("[analytics]", command, ...args);
+  try {
+    window.gtag?.(command, ...args);
+  } catch {
+    // 통계 전송 실패가 화면 동작을 막으면 안 된다.
+  }
+};
+
+export const sendAnalyticsEvent = (name: string, params: AnalyticsParams = {}): void => {
+  callGtag("event", name, params);
+};
+
+export const setAnalyticsUserProperties = (properties: AnalyticsParams): void => {
+  callGtag("set", "user_properties", properties);
+};
+
+export const setAnalyticsPage = ({ path, title }: AnalyticsPage): void => {
+  callGtag("set", {
+    page_location: `${window.location.origin}${path}`,
+    page_path: path,
+    page_title: title,
+    page_referrer: "",
+  });
+};

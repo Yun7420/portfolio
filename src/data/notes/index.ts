@@ -6,12 +6,16 @@ import { nonToken401 } from './non-token-401'
 import { queryOptions } from './query-options'
 import { rerenderScope } from './rerender-scope'
 import { tokenRefresh } from './token-refresh'
+import { usageFromApi } from './usage-from-api'
+import { usagePipeline } from './usage-pipeline'
 import type { Note } from './types'
 
 export type { CodeBlock, Note } from './types'
 
 /** 표시 순서. 프로젝트별로 묶어서 보여 준다 */
 export const notes: Note[] = [
+  usagePipeline,
+  usageFromApi,
   rerenderScope,
   inputVsQuery,
   queryOptions,

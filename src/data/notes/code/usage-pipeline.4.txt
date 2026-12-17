@@ -1,0 +1,57 @@
+// src/analytics/tracker.tsx (전체) — 로그인 속성 1번 + 화면 이동마다 page_view
+import type { RouteHandle } from "@/router";
+import { sessionState } from "@/store";
+import {
+  sendAnalyticsEvent,
+  setAnalyticsPage,
+  startAnalyticsView,
+  setAnalyticsUserProperties,
+} from "@shared/analytics";
+import { useAtomValue } from "jotai";
+import { useEffect } from "react";
+import { useLocation, useMatches } from "react-router";
+
+const UNKNOWN = "unknown";
+
+const isRouteHandle = (handle: unknown): handle is RouteHandle =>
+  typeof handle === "object" &&
+  handle !== null &&
+  "pattern" in handle &&
+  typeof handle.pattern === "string";
+
+const toTestFlag = (isTest: boolean | null | undefined): string => {
+  if (isTest === true) return "true";
+  if (isTest === false) return "false";
+  return UNKNOWN;
+};
+
+export function AnalyticsTracker() {
+  const { org, role } = useAtomValue(sessionState);
+  const { pathname } = useLocation();
+  const matches = useMatches();
+
+  const orgId = org.id ?? 0;
+  const isTest = toTestFlag(org.isTest);
+  const roleType = role.type || UNKNOWN;
+  const roleName = role.name || UNKNOWN;
+  const routeHandles = matches.map((match) => match.handle).filter(isRouteHandle);
+  const pattern = routeHandles[routeHandles.length - 1]?.pattern ?? `/${UNKNOWN}`;
+
+  useEffect(() => {
+    if (!orgId) return;
+    setAnalyticsUserProperties({
+      org_id: String(orgId),
+      is_test: isTest,
+      role_type: roleType,
+      role_name: roleName,
+    });
+  }, [orgId, isTest, roleType, roleName]);
+
+  useEffect(() => {
+    startAnalyticsView(pattern);
+    setAnalyticsPage({ path: pattern, title: pattern });
+    sendAnalyticsEvent("page_view");
+  }, [pathname, pattern]);
+
+  return null;
+}

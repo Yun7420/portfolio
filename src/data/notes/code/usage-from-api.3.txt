@@ -1,0 +1,13 @@
+// shared/apis/api.ts — 모든 성공 응답이 지나는 곳
+import { trackApiUsage } from "../analytics/usage-from-api";
+instance.interceptors.response.use(
+  (response) => trackApiUsage(response),   // 판단 후 응답은 그대로 돌려줌 (실패해도 try/catch)
+  async (error: AxiosError) => { /* 기존 토큰 갱신 로직 그대로 */ },
+);
+
+// src/analytics/tracker.tsx — 화면이 바뀔 때
+useEffect(() => {
+  startAnalyticsView(pattern);   // 메모장 새로 쓰기
+  setAnalyticsPage({ path: pattern, title: pattern });
+  sendAnalyticsEvent("page_view");
+}, [pathname, pattern]);

@@ -1,0 +1,19 @@
+ 사용자 행동                API (공용 axios)              trackApiUsage 판단                         GA4
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ /notice 진입            ─                              startAnalyticsView("/notice")                page_view
+                                                         메모장 = { feature:"notice", viewStartedAt,
+                                                                    quietUntil:0, lastSignatures:{} }
+ (화면이 알아서)          GET /notice/list {page:1}       표에 없음 = 첫 호출 → 안 셈                  ─
+ 제목 검색 "점검"         GET /notice/list {page:1,kw}    지난번과 조건 다름 → search                  feature_use search (3건)
+ 한 건 클릭(모달)         GET /notice/315                  [id] · 진입 3초 지남 → detail                feature_use detail
+ [등록]                   POST /notice  ✔                 변경 성공 → create, 귀 막기 1.5초            feature_use create
+ (등록 후 1페이지로)      GET /notice/list {page:1}       조건은 다르지만 귀 막는 중 → 안 셈            ─
+ [수정]                   PATCH /notice/315 ✔             update (+귀 막기)                            feature_use update
+ [삭제]                   DELETE /notice/315 ✔            delete (+귀 막기)                            feature_use delete
+ 탭 갔다 돌아옴           GET /notice/list (자동)          조건 같음 + 귀 막기 1초 → 안 셈               ─
+ [엑셀]                   POST /notice/export (blob)      파일 응답 → export                           feature_use export
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ API 9번 중 사람이 한 6번만 기록  →  + 로그인 사용자 속성(org_id·is_test·권한)
+ →  Looker:  ○○보건소 · notice · 진입 1 · 실제 사용 6 (검색·상세·등록·수정·삭제·엑셀)
+
+ 비교) 메뉴만 눌러 본 사람: page_view 3건 · feature_use 0건  →  「들어오지만 안 쓰는 메뉴」 = 줄일 후보

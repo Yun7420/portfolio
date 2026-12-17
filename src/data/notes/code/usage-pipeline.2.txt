@@ -1,0 +1,38 @@
+// rspack.config.cjs (발췌) — 운영 빌드에만 GA 스니펫을 HTML 에 주입
+const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/;
+
+const gaTagSnippet = (measurementId) =>
+  [
+    `<script async src="https://www.googletagmanager.com/gtag/js?id=${measurementId}"></script>`,
+    "<script>",
+    "window.dataLayer=window.dataLayer||[];",
+    "function gtag(){dataLayer.push(arguments);}",
+    "gtag('js',new Date());",
+    `gtag('config','${measurementId}',{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+'/',page_path:'/',page_title:'Admin',page_referrer:''});`,
+    "</script>",
+  ].join("");
+
+const gaTagPlugin = (measurementId) => ({
+  apply(compiler) {
+    compiler.hooks.compilation.tap("GaTag", (compilation) => {
+      rspack.HtmlRspackPlugin.getCompilationHooks(compilation).beforeEmit.tapPromise("GaTag", async (data) => {
+        data.html = data.html.replace("</head>", `${gaTagSnippet(measurementId)}</head>`);
+        return data;
+      });
+    });
+  },
+});
+
+const { env } = process;
+
+const resolveGaMeasurementId = () => {
+  const measurementId = env.GA_MEASUREMENT_ID?.trim() ?? "";
+  if (!measurementId) return null;
+  if (!GA_MEASUREMENT_ID_PATTERN.test(measurementId)) {
+    throw new Error(`Invalid GA_MEASUREMENT_ID: ${measurementId}`);
+  }
+  return measurementId;
+};
+// ...
+const gaMeasurementId = isDev ? null : resolveGaMeasurementId();
+// plugins: [ ..., gaMeasurementId && gaTagPlugin(gaMeasurementId) ]

@@ -1,0 +1,203 @@
+// shared/analytics/usage-from-api.ts (전체, 신규)
+import type { AxiosResponse } from "axios";
+import { isAnalyticsEnabled, sendAnalyticsEvent } from "./gtag";
+
+/*
+ * 「화면에 들어온 것」이 아니라 「기능을 실제로 쓴 것」을 API 응답으로 센다.
+ *
+ * - 등록·수정·삭제: POST·PATCH·PUT·DELETE 성공
+ * - 검색·필터·페이지 이동: 같은 화면에서 같은 목록 API 가 조건을 바꿔 다시 호출됨
+ *   (화면 진입 때 자동으로 나가는 첫 호출은 세지 않는다)
+ * - 상세: 주소에 ID 가 있는 조회 (화면 진입 직후 자동 호출은 제외)
+ * - 내보내기: 파일 응답이거나 주소에 export·excel·download
+ *
+ * 보내는 값은 메뉴 · 행동 종류 · 정규화한 API 주소 · 결과 건수뿐이다.
+ * 주소의 ID·한글 등은 [id] 로 바꾸고, 쿼리와 요청 본문은 보내지 않는다.
+ *
+ * api.ts 는 리모트마다 따로 번들되므로 화면 상태는 window 에 하나만 둔다.
+ */
+
+type ActionType = "create" | "update" | "delete" | "search" | "detail" | "export";
+
+type UsageState = {
+  feature: string;
+  viewStartedAt: number;
+  quietUntil: number;
+  lastSignatures: Map<string, string>;
+  listening: boolean;
+};
+
+declare global {
+  interface Window {
+    __appAnalyticsUsage?: UsageState;
+  }
+}
+
+const UNKNOWN = "unknown";
+const ID_SEGMENT = "[id]";
+// 상세 화면으로 이동하면 상세 API 가 자동으로 불린다. 그건 page_view 로 이미 센다.
+const AUTO_DETAIL_WINDOW_MS = 3000;
+// 등록 뒤 목록 다시 불러오기 · 창 복귀 때 자동 갱신은 사용자 행동이 아니다.
+const QUIET_AFTER_MUTATION_MS = 1500;
+const QUIET_AFTER_FOCUS_MS = 1000;
+const MAX_PARAM_LENGTH = 100;
+
+// 사용자가 누르지 않아도 주기적으로 나가는 호출
+const EXCLUDED_PATHS = ["/auth/", "/consult/changes", "/notification/list"];
+
+const MUTATION_TYPES: Readonly<Record<string, ActionType>> = {
+  POST: "create",
+  PUT: "update",
+  PATCH: "update",
+  DELETE: "delete",
+};
+
+const SAFE_SEGMENT = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
+
+const toSafeSegment = (segment: string): string => {
+  const looksLikeValue = /\d/.test(segment) && segment.length >= 8;
+  return SAFE_SEGMENT.test(segment) && !looksLikeValue ? segment : ID_SEGMENT;
+};
+
+const toPathSegments = (url: string): string[] => {
+  const withoutOrigin = url.replace(/^[a-z]+:\/\/[^/]+/i, "");
+  const withoutQuery = withoutOrigin.split(/[?#]/)[0] ?? "";
+  const segments = withoutQuery.split("/").filter(Boolean);
+  return segments[0] === "api" ? segments.slice(1) : segments;
+};
+
+const normalizePath = (url: string): string =>
+  `/${toPathSegments(url).map(toSafeSegment).join("/")}`.slice(0, MAX_PARAM_LENGTH);
+
+const toFeature = (pattern: string): string => {
+  const segments = pattern
+    .split("/")
+    .filter((segment) => segment && !segment.startsWith("[") && !segment.startsWith(":"))
+    .slice(0, 2);
+  const feature = segments.join("_").replace(/[^A-Za-z0-9_]/g, "_");
+  return feature ? feature.slice(0, 40) : UNKNOWN;
+};
+
+const isListPath = (path: string): boolean =>
+  path
+    .split("/")
+    .some((segment) => /^(search|list)$/i.test(segment) || /-(search|list)$/i.test(segment));
+
+const isExportPath = (path: string): boolean => /export|excel|download/i.test(path);
+
+const findCount = (body: unknown): number | undefined => {
+  if (typeof body !== "object" || body === null) return undefined;
+  const data = (body as { data?: unknown }).data;
+  if (Array.isArray(data)) return data.length;
+  if (typeof data !== "object" || data === null) return undefined;
+
+  const record = data as Record<string, unknown>;
+  for (const key of ["totalCount", "total_count", "total", "count", "totalElements"]) {
+    if (typeof record[key] === "number") return record[key] as number;
+  }
+  for (const key of ["rows", "list", "items", "content", "data"]) {
+    if (Array.isArray(record[key])) return (record[key] as unknown[]).length;
+  }
+  return undefined;
+};
+
+const isFailedEnvelope = (body: unknown): boolean => {
+  if (typeof body !== "object" || body === null) return false;
+  const code = (body as { code?: unknown }).code;
+  return typeof code === "number" && code !== 0;
+};
+
+const listenForFocus = (state: UsageState): void => {
+  if (state.listening) return;
+  state.listening = true;
+  const quiet = () => {
+    const current = window.__appAnalyticsUsage;
+    if (current) current.quietUntil = Date.now() + QUIET_AFTER_FOCUS_MS;
+  };
+  window.addEventListener("focus", quiet);
+  document.addEventListener("visibilitychange", quiet);
+};
+
+export const startAnalyticsView = (pattern: string): void => {
+  try {
+    if (!isAnalyticsEnabled()) return;
+    const previous = window.__appAnalyticsUsage;
+    const state: UsageState = {
+      feature: toFeature(pattern),
+      viewStartedAt: Date.now(),
+      quietUntil: 0,
+      lastSignatures: new Map(),
+      listening: previous?.listening ?? false,
+    };
+    window.__appAnalyticsUsage = state;
+    listenForFocus(state);
+  } catch {
+    // 통계 준비 실패가 화면 이동을 막으면 안 된다.
+  }
+};
+
+const send = (state: UsageState, type: ActionType, method: string, path: string, count?: number) => {
+  sendAnalyticsEvent("feature_use", {
+    feature: state.feature,
+    page_type: type,
+    api: `${method} ${path}`.slice(0, MAX_PARAM_LENGTH),
+    ...(count === undefined ? {} : { result_count: count }),
+  });
+};
+
+const classifyRead = (
+  state: UsageState,
+  method: string,
+  path: string,
+  signature: string,
+  now: number,
+): ActionType | null => {
+  const key = `${method} ${path}`;
+  const previous = state.lastSignatures.get(key);
+  state.lastSignatures.set(key, signature);
+
+  if (previous === signature || now < state.quietUntil) return null;
+  if (path.includes(ID_SEGMENT)) {
+    return now - state.viewStartedAt < AUTO_DETAIL_WINDOW_MS ? null : "detail";
+  }
+  return previous === undefined ? null : "search";
+};
+
+const track = (response: AxiosResponse): void => {
+  const state = window.__appAnalyticsUsage;
+  const { config } = response;
+  if (!state || !config.url || isFailedEnvelope(response.data)) return;
+
+  const method = (config.method ?? "get").toUpperCase();
+  const path = normalizePath(config.url);
+  if (EXCLUDED_PATHS.some((excluded) => path.startsWith(excluded))) return;
+
+  const now = Date.now();
+  if (config.responseType === "blob" || isExportPath(path)) {
+    send(state, "export", method, path);
+    return;
+  }
+
+  const mutationType = MUTATION_TYPES[method];
+  if (mutationType && !(method === "POST" && isListPath(path))) {
+    state.quietUntil = now + QUIET_AFTER_MUTATION_MS;
+    send(state, mutationType, method, path);
+    return;
+  }
+
+  // 서명은 비교에만 쓰고 보내지 않는다.
+  const signature = `${config.url}|${JSON.stringify(config.params ?? null)}|${
+    method === "GET" ? "" : String(config.data ?? "")
+  }`;
+  const type = classifyRead(state, method, path, signature, now);
+  if (type) send(state, type, method, path, type === "search" ? findCount(response.data) : undefined);
+};
+
+export const trackApiUsage = <T extends AxiosResponse>(response: T): T => {
+  try {
+    if (isAnalyticsEnabled()) track(response);
+  } catch {
+    // 통계 수집 실패가 API 응답을 막으면 안 된다.
+  }
+  return response;
+};
