@@ -44,6 +44,8 @@ export type CaseStudy = {
   options?: Option[]
   flow: { caption: string; steps: FlowStep[] }
   code?: { title: string; lang: string; note: string; source: string }
+  /** 예시 코드 대신 실제(일반화) 코드가 있는 코드 노트 id — 「어떻게 했나」 아래에 링크로 */
+  codeNotes?: string[]
   details?: { title: string; rows: [string, string][] }
   charts: Chart[]
   conditions: string[]

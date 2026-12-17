@@ -47,39 +47,7 @@ export const usage: CaseStudy = {
       { title: '시트 매핑 → 대시보드', detail: 'ID ↔ 기관명은 사내 시트에서, 테스트 기관 이중 제외' },
     ],
   },
-  code: {
-    title: '「사람이 한 행동」만 세는 판단 (패턴 예시)',
-    lang: 'ts',
-    note: '실제 서비스 코드가 아니라, 같은 패턴을 설명하려고 새로 쓴 예시입니다. 규칙의 모양만 보여 줍니다.',
-    source: `type Action = 'create' | 'update' | 'delete' | 'search' | 'detail' | 'export'
-
-const lastQuery = new Map<string, string>() // 목록 API별 지난 조건
-let quietUntil = 0 // 등록·수정·삭제 직후 자동 새로고침은 세지 않는 구간
-
-export function classify(res: AxiosResponse, now = Date.now()): Action | null {
-  const method = res.config.method?.toUpperCase()
-  const path = toPattern(res.config.url ?? '') // /items/123 → /items/[id]
-
-  if (res.config.responseType === 'blob') return 'export'
-
-  if (method !== 'GET') {
-    quietUntil = now + 1500
-    return method === 'POST' ? 'create' : method === 'DELETE' ? 'delete' : 'update'
-  }
-
-  if (isDetail(path)) return isRightAfterNavigation(now) ? null : 'detail'
-
-  // 목록: 처음 불린 것은 화면이 알아서 부른 것 → 세지 않는다
-  const query = stableKeys(res.config.params) // 값은 비교에만 쓰고, 보내지 않는다
-  const prev = lastQuery.get(path)
-  lastQuery.set(path, query)
-  if (prev === undefined || prev === query || now < quietUntil) return null
-  return 'search'
-}
-
-// 보내는 것은 "어떤 기능에서 어떤 종류의 동작이 있었다" 뿐
-// track('feature_use', { feature: featureOf(path), action, page_type })`,
-  },
+  codeNotes: ['usage-from-api', 'usage-pipeline'],
   details: {
     title: '게시판 화면 하나에서 일어나는 일 — API 9번 중 6번만 기록',
     rows: [

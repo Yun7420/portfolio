@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { cases, findCase, type Chart } from './data/cases'
-import { notesForCase } from './data/notes'
+import { findNote, notesForCase } from './data/notes'
 
 function H2({ children }: { children: string }) {
   return <h2 className="text-[20px] font-semibold tracking-[-0.01em]">{children}</h2>
@@ -150,6 +150,22 @@ export function CasePage({ id }: { id: string }) {
                 <code>{c.code.source}</code>
               </pre>
             </figure>
+          )}
+          {c.codeNotes && c.codeNotes.length > 0 && (
+            <div className="mt-8 text-[15px] leading-[1.7]">
+              <p className="text-[14px] text-ink-3">코드는 코드 노트에 있습니다 — 구조·흐름·주석은 그대로 두고 이름만 바꾼 일반화본</p>
+              <ul className="mt-2 space-y-1">
+                {c.codeNotes.map((id) => {
+                  const n = findNote(id)
+                  return n ? (
+                    <li key={id}>
+                      <a className="link" href={`#/code/${n.id}`}>{n.title}</a>
+                      <span className="text-ink-3"> · 코드 {n.blocks.length}블록</span>
+                    </li>
+                  ) : null
+                })}
+              </ul>
+            </div>
           )}
           {c.details && (
             <div className="mt-8">
