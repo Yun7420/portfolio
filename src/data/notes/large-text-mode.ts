@@ -7,7 +7,7 @@ export const largeTextMode: Note = {
   id: 'large-text-mode',
   project: '우리가족백신수첩',
   title: '큰 글씨 모드 — 글자 스타일마다 2단계를 정해 두고 html 속성 하나로 전환',
-  oneLine: '고령층 사용자용. 타이포 토큰 12종에 기본/큰 px 쌍을 정의하고, Pinia 상태 → html data 속성 → CSS 선택자로 약 400곳이 동시에 바뀐다. JS 재렌더 없음, 설정은 localStorage.',
+  oneLine: '고령층 사용자용. 타이포 토큰마다 기본/큰 px 쌍을 정의하고, Pinia 상태 → html data 속성 → CSS 선택자로 약 400곳이 동시에 바뀐다. JS 재렌더 없음, 설정은 localStorage.',
   period: '2025.02',
   problem: [
     '어르신 사용자가 많아 글자를 키우는 설정이 필요했다. 화면마다 font-size를 조건으로 바꾸면 수백 곳을 고쳐야 하고 빠뜨린다.',
@@ -21,14 +21,14 @@ export const largeTextMode: Note = {
   steps: [
     'Pinia store에 isLargeTextMode 불리언. 시작값은 localStorage.',
     '값이 바뀌면 watch에서 localStorage 저장 + document.documentElement에 data-text-mode 주입. 처음엔 onMounted에서 한 번 주입.',
-    'SCSS mixin typography($small, $large, $weight). 기본은 small, [data-text-mode="true"] 아래면 large. 토큰(title-01-30-bold = 30/34 등) 12종을 쌍으로 정의.',
+    'SCSS mixin typography($small, $large, $weight). 기본은 small, [data-text-mode="true"] 아래면 large. 토큰(title-01-30-bold = 30/34 등)마다 쌍으로 정의.',
     '컴포넌트는 @include body-02-18-regular 한 줄. 설정 화면 토글 하나 → html 속성 하나 → 약 400곳이 CSS만으로 동시에 바뀐다.',
     '검증: 토글 → 전체 화면 즉시 전환, 재시작 후 유지. 글자가 넘치는 화면은 디자이너 가이드의 큰 값(+2~6px)으로 조정.',
   ],
   blocks: [
     { title: '흐름 — 시작 · 토글 · 로그아웃', lang: 'text', source: flow, note: 'JS가 하는 일은 속성 하나 바꾸기뿐이다.' },
     { title: 'use-text-size-store.ts — 전체', lang: 'ts', source: store, note: '로그아웃 때 resetTextMode로 기본값으로 돌린다.' },
-    { title: 'typography.scss — mixin과 토큰 12종', lang: 'text', source: scss, note: '제목은 +4, 작은 라벨은 +4~6. 배율이 아니라 토큰별 값이다.' },
+    { title: 'typography.scss — mixin과 토큰(발췌)', lang: 'text', source: scss, note: '제목은 +4, 작은 라벨은 +4~6. 배율이 아니라 토큰별 값이다.' },
   ],
   points: [
     '상태는 html 속성 하나. 재렌더 없이 CSS 선택자가 전부 처리한다.',
