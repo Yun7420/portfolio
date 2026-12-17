@@ -13,9 +13,9 @@ export const spaPostCallback: Note = {
     '앱에서 소셜 로그인을 하면 인가 서버가 웹 주소로 리다이렉트한다. 앱 안의 웹뷰는 그 리다이렉트를 「자기 화면」으로 받을 수 없다.',
   ],
   options: [
-    { name: '백엔드가 받아서 프론트로 넘김', summary: '웹 서비스(안심예방접종 통합서비스)는 이 방식. 앱 저장소는 이미 웹 배포용 Express가 있어 거기서 처리.' },
+    { name: '백엔드가 받아서 프론트로 넘김', summary: '웹 서비스(안심예방접종 통합서비스)는 백엔드가 받아 넘겨 주는 흐름(프론트 저장소 밖). 앱 저장소는 이미 웹 배포용 Express가 있어 거기서 처리.' },
     { name: 'Express 한 라우트가 POST → 302 GET', summary: '정적 서빙 서버에 라우트 하나. SPA 코드는 GET 라우트만 알면 된다.', chosen: true },
-    { name: '앱 복귀: 유니버설 링크', summary: '도메인 검증 파일·OS별 설정이 필요. 공모 일정상 커스텀 스킴으로.' },
+    { name: '앱 복귀: 유니버설 링크', summary: '도메인 검증 파일·OS별 설정이 필요해 이번엔 커스텀 스킴으로.' },
     { name: '앱 복귀: 정적 callback.html → 커스텀 스킴', summary: '페이지 스크립트 한 줄. 카카오 · 네이버 · Apple 같은 방식.', chosen: true },
   ],
   steps: [

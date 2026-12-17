@@ -5,7 +5,7 @@ import components from './code/input-vs-query.2.txt?raw'
 export const inputVsQuery: Note = {
   id: 'input-vs-query',
   project: 'VD-IMS',
-  title: '입력값과 조회값 분리 — 10글자 입력에 조회 1회',
+  title: '입력값과 조회값 분리 — 글자마다가 아니라 실행 때 조회 1회(구조상)',
   oneLine: '검색어를 queryKey에 바로 묶지 않고, 검색 버튼·Enter 때만 조회값으로 복사한다.',
   period: '2024.04',
   problem: ['검색어를 조회 조건(queryKey)에 바로 묶으면 글자마다 queryKey가 바뀌어 글자 수만큼 조회가 나간다.'],
@@ -28,7 +28,7 @@ export const inputVsQuery: Note = {
   ],
   limits: [
     '이 화면은 처음부터 분리해서 설계했다. 「글자마다 조회하던 화면을 고쳤다」가 아니라 「글자마다 조회되지 않게 설계했다」가 정확하다.',
-    '검증은 구조상 계산이다. 면접에서 「Network 탭으로 셌다」고 하지 않는다.',
+    '「10글자에 1회」는 Network 탭으로 센 측정값이 아니라 구조상 계산이다.',
   ],
   questions: [
     { q: '디바운스로 하지 않은 이유는?', a: '관리 화면은 검색 버튼·Enter로 조회하는 관례가 있다. 디바운스는 멈추기만 해도 조회가 나가서 의도와 다르게 결과가 바뀐다. 사용자 행동 기준으로 분리하는 게 맞았다.' },

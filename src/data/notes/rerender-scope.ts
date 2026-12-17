@@ -22,7 +22,7 @@ export const rerenderScope: Note = {
   steps: [
     '컴포넌트를 요소 단위로 쪼갬. Filter는 배치만 하고, 실제 값은 DateType·DateRange·SearchInput·SearchButton이 각자 store에서 읽는다. List도 ListTop(총 건수)·ListMiddle(표)·ListBottom(페이지)으로 분리.',
     '스토어를 3파일로 분리. store.ts(원본 atom + 초기값) / selector.ts(꺼낼 조각 목록) / actions.ts(쓰기 전용 atom). 훅 하나가 셋을 묶어 { store, selector, actions }로 돌려준다.',
-    '입력값과 조회값 분리. inputKeyword(타이핑 중)와 keyword(조회에 쓰는 값)를 나눠, 타이핑은 inputKeyword만 바꾸고 검색 버튼·엔터 때 keyword로 복사한다. 타이핑 중엔 SearchInput만 다시 그려지고 API(React Query 키에 keyword만 들어감)도 나가지 않는다.',
+    '입력값과 조회값 분리(자동 등록 화면에서 처음부터 쓴 방식, input-vs-query 노트). inputKeyword(타이핑 중)와 keyword(조회에 쓰는 값)를 나눠, 타이핑은 inputKeyword만 바꾸고 검색 버튼·엔터 때 keyword로 복사한다. 타이핑 중엔 SearchInput만 다시 그려지고 API(React Query 키에 keyword만 들어감)도 나가지 않는다.',
     '쓰기만 하는 컴포넌트는 구독하지 않음. SearchButton은 actions만 쓰고 값을 읽지 않아, useSetAtom 기반이라 store가 바뀌어도 다시 그려지지 않는다.',
   ],
   blocks: [
@@ -34,7 +34,7 @@ export const rerenderScope: Note = {
   points: [
     '「전역 상태 하나」와 「세분 구독」은 모순이 아니다. 원본 atom은 하나여도 selector가 조각을 뽑으면 구독 범위는 컴포넌트마다 다르다.',
     '쓰기 전용 atom(useSetAtom)은 값을 구독하지 않으므로, 버튼처럼 쓰기만 하는 컴포넌트는 리렌더 0이 된다.',
-    '입력값과 조회값을 나누면 리렌더와 API 호출을 동시에 줄인다. 디바운스(시간 기준)가 아니라 사용자 행동 기준이라 관리 화면 관례(검색 버튼·Enter)와 맞는다.',
+    '입력값과 조회값을 나누면 타이핑마다 리렌더·API 호출이 나가지 않는 구조가 된다(측정값이 아니라 구조상 계산). 디바운스(시간 기준)가 아니라 사용자 행동 기준이라 관리 화면 관례(검색 버튼·Enter)와 맞는다.',
   ],
   limits: [
     '검증은 React DevTools 「Highlight updates when components render」로 입력·필터 변경 시 깜빡이는 범위가 해당 요소만인지 눈으로 확인했다. 렌더 횟수를 숫자로 남긴 기록은 없다. Profiler로 전·후를 수치로 남겼다면 더 좋았을 것.',

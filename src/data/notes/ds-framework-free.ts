@@ -12,7 +12,7 @@ export const dsFrameworkFree: Note = {
   period: '2026.12',
   problem: [
     '통합 어드민과 핌스가 Button · Badge · Dialog 같은 부품 20여 개를 각자 구현. 이름은 같은데 속이 다르다.',
-    '부품 속이 Radix + Tailwind + cva라 React 전용. Vue 기반 제품(안심예방접종 통합서비스 앱)에는 가져갈 수 없다.',
+    '부품 속이 Radix + Tailwind + cva라 React 전용. Vue 기반 제품(우리가족백신수첩 앱)에는 가져갈 수 없다.',
     '동작(포커스 트랩 · Esc · 바깥 클릭)을 요소마다 연결하면 React · Vue가 다시 그릴 때마다 재연결이 필요하다.',
   ],
   options: [

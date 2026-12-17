@@ -18,12 +18,12 @@ export const projectFoundation: Note = {
     { name: '별칭: tsconfig paths', summary: '앱마다 같은 별칭(components/* · features/*), 공용 lib도 이름으로. 단일 앱 저장소에 맞다.', chosen: true },
     { name: '별칭: 워크스페이스 패키지 이름', summary: 'import 이름 = MF shared 이름 → singleton 설정이 단순. MF 모노레포에 맞다.', chosen: true },
     { name: '토큰: 이전 제품 값 복사', summary: '이름이 다르면 컴포넌트를 옮길 때 다 바꿔야 한다.' },
-    { name: '토큰: 사내 디자인 시스템과 같은 이름', summary: '두 프로젝트 사이에서 컴포넌트를 그대로 복사할 수 있다.', chosen: true },
+    { name: '토큰: 당시 빔스 디자인 시스템 패키지와 같은 이름', summary: '두 프로젝트 사이에서 컴포넌트를 그대로 복사할 수 있다.', chosen: true },
   ],
   steps: [
     '전자예진 Path Alias: base tsconfig를 extends하고 paths에 components/* · features/* · utils/* + 공용 lib(api · auth · i18n)를 이름으로. 핌스는 @app/ui · @app/api 같은 패키지 이름으로 import해 MF shared 이름과 일치.',
     '전자예진 i18n: 사용자 웹과 같은 10개 언어 목록 · 같은 구조(초기화 · 저장 · 변경 구독). 핌스 i18n: host가 initI18n을 한 번만 부르고 remote는 singleton으로 같은 인스턴스(isInitialized 가드).',
-    '전자예진 토큰: Tailwind base config에 사내 디자인 시스템과 같은 이름(ds-p1 · ds-t1 · ds-h1 · ds-sm …). 주석에 의도를 남겼다. 핌스 토큰: shadcn/ui neutral + 브랜드 에메랄드(oklch) tokens.css 하나를 host · remote가 모두 import.',
+    '전자예진 토큰: Tailwind base config에 당시 빔스 디자인 시스템 패키지와 같은 토큰 이름(ds-p1 · ds-t1 · ds-h1 · ds-sm …). 주석에 의도를 남겼다. 핌스 토큰: shadcn/ui neutral + 브랜드 에메랄드(oklch) tokens.css 하나를 host · remote가 모두 import.',
     '출발점은 빔스 styled-components 시절의 COLORS · TYPOGRAPHY 토큰 → Tailwind 마이그레이션 → 신규 프로젝트에선 처음부터 토큰 세팅.',
   ],
   blocks: [
@@ -38,7 +38,7 @@ export const projectFoundation: Note = {
     'i18n 인스턴스가 하나여야 언어 전환이 전체에 걸린다. MF에선 singleton + 초기화 가드.',
   ],
   limits: [
-    '전자예진과 핌스의 토큰 이름 체계가 다르다(ds-* Tailwind vs shadcn 변수). 뒤에 사내 디자인 시스템(ds-runtime-load 노트)으로 통합하는 작업이 시작됐다.',
+    '전자예진과 핌스의 토큰 이름 체계가 다르다(ds-* Tailwind vs shadcn 변수). 이후 핌스는 사내 디자인 시스템(ds-runtime-load 노트)으로 전환해 운영에 적용했다.',
     '빔스 토큰 원본은 저장소 이관 커밋에 묻혀 git 작성자가 안 보인다. 신규 두 저장소 커밋은 전부 본인.',
   ],
   questions: [

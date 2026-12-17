@@ -183,6 +183,19 @@ export function CasePage({ id }: { id: string }) {
         </Block>
 
         <Block title="결과">
+          {c.ops && (
+            <div className={c.charts.length > 0 ? 'mb-10' : ''}>
+              <p className="pb-3 text-[14px] text-ink-3">{c.ops.title}</p>
+              <dl className="divide-y divide-rule border-y border-rule text-[15px]">
+                {c.ops.rows.map(([k, v]) => (
+                  <div key={k} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                    <dt className="text-ink-3">{k}</dt>
+                    <dd className="leading-[1.7] text-ink-2">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
           <div className="space-y-10">
             {c.charts.map((ch) => <ChartTable key={ch.title} chart={ch} />)}
           </div>
