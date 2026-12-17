@@ -48,34 +48,7 @@ export const dedupe: CaseStudy = {
       { title: '연결 → 앱 최상단', detail: '시스템 알림 SSE 1회 연결, 의료진 알림은 백엔드와 협의해 SSE로', tone: 'brand' },
     ],
   },
-  code: {
-    title: '다시 만들어져도 요청이 나가지 않게 (패턴 예시)',
-    lang: 'tsx',
-    note: '실제 서비스 코드가 아니라, 같은 패턴을 설명하려고 새로 쓴 예시입니다.',
-    source: `// 전: 헤더가 다시 만들어질 때마다 useEffect 가 다시 요청
-// useEffect(() => { fetchAlarms().then(setAlarms) }, [])
-
-// 후: 캐시는 앱 최상단 QueryClient 에 있다 → 헤더가 다시 만들어져도 캐시를 그대로 읽는다
-export function useAlarms(enabled: boolean) {
-  return useQuery({
-    queryKey: ['alarms'],
-    queryFn: fetchAlarms,
-    enabled,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-  })
-}
-
-// 실시간 연결은 화면 이동과 상관없는 곳(앱 최상단)에서 한 번만
-export function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <RealtimeBridge /> {/* SSE 연결 + 신호가 오면 해당 쿼리만 무효화 */}
-      <Layout key={pathname}>{/* 기존 구조 그대로 */}</Layout>
-    </QueryClientProvider>
-  )
-}`,
-  },
+  codeNotes: ['rerender-scope', 'query-options'],
   charts: [
     {
       kind: 'bars',

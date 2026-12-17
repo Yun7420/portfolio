@@ -41,39 +41,7 @@ export const rum: CaseStudy = {
       { title: '다음 배포로 분리해 수정 → 13일', detail: 'CLS poor 44.4 → 0%', tone: 'brand' },
     ],
   },
-  code: {
-    title: '측정 코드가 측정 대상을 나쁘게 하지 않게 (패턴 예시)',
-    lang: 'ts',
-    note: '실제 서비스 코드가 아니라, 같은 패턴을 설명하려고 새로 쓴 예시입니다.',
-    source: `type Metric = import('web-vitals').MetricWithAttribution
-
-export function reportWebVitals() {
-  // 분석 스크립트는 운영 빌드에만 있다 → 개발·로컬에서는 아무 일도 하지 않는다
-  if (typeof window.gtag !== 'function') return
-
-  // 동적 import: 첫 화면 번들에 측정 코드가 실리지 않는다 (LCP를 재는 코드가 LCP를 늦추지 않게)
-  // 브라우저가 버퍼에 남겨 둔 값까지 읽으므로 늦게 불러와도 놓치지 않는다
-  void import('web-vitals/attribution').then(({ onLCP, onINP, onCLS }) => {
-    const send = (m: Metric) =>
-      window.gtag('event', m.name, {
-        // GA4 값은 정수로 집계된다 → CLS(0.05 같은 소수)는 1000배
-        value: Math.round(m.name === 'CLS' ? m.delta * 1000 : m.delta),
-        metric_rating: m.rating, // good / needs-improvement / poor → 평균 대신 비율로 판단
-        debug_target: targetOf(m)?.slice(0, 100), // "무엇이" 원인인지 (선택자만, 텍스트·입력값 X)
-        non_interaction: true, // 행동 지표(이탈률 등)를 오염시키지 않게
-      })
-    onLCP(send)
-    onINP(send)
-    onCLS(send)
-  })
-}
-
-function targetOf(m: Metric) {
-  if (m.name === 'CLS') return m.attribution.largestShiftTarget
-  if (m.name === 'INP') return m.attribution.interactionTarget
-  if (m.name === 'LCP') return m.attribution.target
-}`,
-  },
+  codeNotes: ['rum-web-vitals', 'cls-footer'],
   details: {
     title: 'CLS를 0으로 만든 수정 — 원인 요소 데이터로 찾은 것',
     rows: [

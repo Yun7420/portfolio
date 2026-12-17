@@ -49,39 +49,7 @@ export const bundle: CaseStudy = {
       { title: '디자인 시스템 분리', detail: '첫 화면 JS -42%, LCP 8.22s → 6.14s, TBT 161ms → 49ms', tone: 'brand' },
     ],
   },
-  code: {
-    title: '사용 언어만 불러오기 + 화면 단위 분할 (패턴 예시)',
-    lang: 'ts',
-    note: '실제 서비스 코드가 아니라, 같은 패턴을 설명하려고 새로 쓴 예시입니다.',
-    source: `// i18n: 모든 언어를 import 하지 않고, 쓰는 언어만 그때 불러온다
-const loaders = import.meta.glob<{ default: Record<string, string> }>('./locales/*.json')
-
-export async function loadLocale(lang: string) {
-  const load = loaders[\`./locales/\${lang}.json\`] ?? loaders['./locales/ko.json']
-  const { default: messages } = await load()
-  i18n.addResourceBundle(lang, 'translation', messages, true, true)
-  await i18n.changeLanguage(lang)
-}
-
-// 라우트: 화면마다 별도 청크 → 앱 시작 코드에는 화면 목록만 남는다
-const routes = [
-  { path: '/sign-in', page: lazy(() => import('./pages/SignIn')) },
-  { path: '/self-check', page: lazy(() => import('./pages/SelfCheck')) },
-  // ...
-]
-
-export function AppRoutes() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <Routes>
-        {routes.map(({ path, page: Page }) => (
-          <Route key={path} path={path} element={<Page />} />
-        ))}
-      </Routes>
-    </Suspense>
-  )
-}`,
-  },
+  codeNotes: ['i18n-lazy'],
   charts: [
     {
       kind: 'bars',

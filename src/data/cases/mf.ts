@@ -41,30 +41,7 @@ export const mf: CaseStudy = {
       { title: '변경분 배포', detail: '결과물을 배포본과 비교해 바뀐 단위만 원자적으로 교체' },
     ],
   },
-  code: {
-    title: '런타임에 remote 등록 + 바뀐 것만 교체 (패턴 예시)',
-    lang: 'ts',
-    note: '실제 서비스 코드가 아니라, 같은 패턴을 설명하려고 새로 쓴 예시입니다. 주소·경로는 가상의 값입니다.',
-    source: `// host: 빌드 결과에 remote 주소를 굽지 않는다 → remote가 바뀌어도 host는 그대로
-import { init, loadRemote } from '@module-federation/enhanced/runtime'
-
-type RemoteEntry = { name: string; entry: string }
-
-export async function bootRemotes() {
-  const list: RemoteEntry[] = await fetch('/remotes.json', { cache: 'no-store' }).then((r) => r.json())
-  init({ name: 'host', remotes: list })
-}
-
-export const loadModule = (name: string) => loadRemote<RemoteModule>(\`\${name}/module\`)
-
-/* 배포 (셸 의사코드)
- * for unit in host remote-a remote-b ...:
- *   if diff -rq out/$unit live/$unit: continue        # 같으면 건너뜀
- *   cp -r out/$unit live/.$unit.next                   # 옆에 새로 만든 뒤
- *   mv live/$unit live/.$unit.prev && mv live/.$unit.next live/$unit   # 이름만 바꿔 끼움
- * host는 해시 붙은 파일을 먼저, index.html 을 마지막에 → 없는 파일을 가리키는 순간이 없다
- */`,
-  },
+  codeNotes: ['mf-runtime-remotes', 'ci-changed-units'],
   charts: [
     {
       kind: 'bars',
