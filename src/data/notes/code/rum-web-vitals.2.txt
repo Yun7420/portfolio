@@ -1,0 +1,81 @@
+// web-vitals.ts (전체) · bootstrap.tsx 에서 reportWebVitals() 1줄 호출
+import type { MetricWithAttribution } from 'web-vitals/attribution';
+
+type Gtag = (...args: unknown[]) => void;
+
+declare global {
+  interface Window {
+    gtag?: Gtag;
+  }
+}
+
+// GA4 매개변수 값은 100자까지만 저장된다
+const truncate = (value?: string) => (value ? value.slice(0, 100) : undefined);
+
+/**
+ * 지표가 나쁠 때 "어디서·왜" 를 알 수 있도록 원인 정보를 함께 보낸다 (web-vitals attribution 빌드).
+ * - debug_target: 원인 요소의 CSS 선택자 (INP 클릭한 요소 / LCP 요소 / CLS 가장 크게 밀린 요소). 텍스트·입력값은 포함되지 않는다.
+ * - INP 는 3구간으로 나눠 보낸다: 입력 지연(다른 작업 때문에 대기) / 처리(이벤트 핸들러) / 화면 반영(다시 그리기)
+ */
+const getAttribution = (metric: MetricWithAttribution) => {
+  switch (metric.name) {
+    case 'INP':
+      return {
+        debug_target: truncate(metric.attribution.interactionTarget),
+        inp_input_delay: Math.round(metric.attribution.inputDelay),
+        inp_processing: Math.round(metric.attribution.processingDuration),
+        inp_presentation: Math.round(metric.attribution.presentationDelay),
+        load_state: metric.attribution.loadState, // 상호작용 시점의 페이지 로딩 단계
+      };
+    case 'LCP':
+      return { debug_target: truncate(metric.attribution.target) };
+    case 'CLS':
+      return {
+        debug_target: truncate(metric.attribution.largestShiftTarget),
+        load_state: metric.attribution.loadState,
+      };
+    default:
+      return {};
+  }
+};
+
+/**
+ * 실사용자 성능 지표(RUM) 수집 → GA4 이벤트로 전송.
+ *
+ * - Lighthouse 는 내 PC 1대의 시뮬레이션 값이라, 실제 사용자 기기·통신 환경의 값은 이렇게 모아야 한다.
+ * - GA4(gtag)는 운영 빌드에서만 index.html 에 주입되므로 운영에서만 수집된다 (개발·로컬은 자동 no-op).
+ * - web-vitals 라이브러리는 동적 import → 초기 번들에 포함되지 않고 첫 화면 이후에 받는다.
+ *   LCP·CLS 등은 브라우저가 미리 기록해 둔 값(buffered)을 읽으므로 늦게 불러와도 누락되지 않는다.
+ * - 개인정보는 보내지 않는다 (지표 값·등급·측정 ID·요소 선택자만).
+ */
+const sendToGA4 = (metric: MetricWithAttribution) => {
+  const { name, value, delta, id, rating, navigationType } = metric;
+  window.gtag?.('event', name, {
+    // GA4 집계용 정수 값: CLS 는 소수(0.05 등)라 1000 배, 나머지는 ms
+    value: Math.round(name === 'CLS' ? delta * 1000 : delta),
+    metric_id: id, // 같은 페이지 로드에서 나온 값을 묶는 ID
+    metric_value: name === 'CLS' ? Number(value.toFixed(4)) : Math.round(value),
+    metric_rating: rating, // 'good' | 'needs-improvement' | 'poor' (구글 기준)
+    navigation_type: navigationType, // 'navigate' | 'reload' | 'back-forward' 등
+    non_interaction: true, // 이탈률 등 행동 지표에 영향 주지 않도록
+    ...getAttribution(metric),
+  });
+};
+
+export function reportWebVitals(): void {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') {
+    return;
+  }
+
+  import('web-vitals/attribution')
+    .then(({ onLCP, onINP, onCLS, onFCP, onTTFB }) => {
+      onLCP(sendToGA4);
+      onINP(sendToGA4);
+      onCLS(sendToGA4);
+      onFCP(sendToGA4);
+      onTTFB(sendToGA4);
+    })
+    .catch(() => {
+      /* 수집 실패는 앱 동작에 영향 없도록 무시 */
+    });
+}

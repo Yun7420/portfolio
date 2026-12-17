@@ -1,0 +1,50 @@
+// login/login-container.tsx — 인가 URL 로 이동
+const { env } = process;
+const OAUTH_STATE_KEY = 'oauth.state';
+
+const handleSocialLogin = (provider: SocialLoginProvider) => {
+  // state: 로그인을 "내가 시작했다"는 증거. 콜백에서 같은 값인지 확인한다(CSRF 방어)
+  const state = crypto.randomUUID();
+  sessionStorage.setItem(OAUTH_STATE_KEY, state);
+
+  const redirectUri = encodeURIComponent(`${env.APP_ORIGIN}/auth/${provider}/login`);
+  const url =
+    provider === 'kakao'
+      ? `https://kauth.kakao.com/oauth/authorize?client_id=${env.KAKAO_REST_KEY}&redirect_uri=${redirectUri}&response_type=code&state=${state}`
+      : `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${env.NAVER_CLIENT_ID}&redirect_uri=${redirectUri}&state=${state}`;
+  window.location.href = url;
+};
+
+// social-login/hooks/use-social-login.ts — 일회성 code 중복 실행 가드
+const code = useMemo(() => (searchParams.get('code') ?? '').trim(), [searchParams]);
+const state = searchParams.get('state') ?? '';
+const loginAttemptedRef = useRef(false);
+// ...
+useEffect(() => {
+  if (provider == null) {
+    toast.danger(t(SOCIAL_LOGIN_KEYS.invalidProvider));
+    goSignIn();
+    return;
+  }
+  if (code === '') {
+    toast.danger(t(SOCIAL_LOGIN_KEYS.codeMissing));
+    goSignIn();
+    return;
+  }
+  // 시작할 때 만든 state 와 다르면 내가 시작한 로그인이 아니다 → code 를 쓰지 않는다
+  const savedState = sessionStorage.getItem(OAUTH_STATE_KEY);
+  sessionStorage.removeItem(OAUTH_STATE_KEY);
+  if (!savedState || savedState !== state) {
+    toast.danger(t(SOCIAL_LOGIN_KEYS.stateMismatch));
+    goSignIn();
+    return;
+  }
+  if (loginAttemptedRef.current) {
+    return; // StrictMode·의존성 변화로 effect 가 다시 돌아도 code 는 한 번만 쓴다
+  }
+  loginAttemptedRef.current = true;
+  // 이전 시도가 남긴 가입 대기 정보(소셜 액세스 토큰)를 먼저 걷어낸다.
+  // 남아 있으면 이번에 로그인한 계정과 뒤섞인 채로 가입 화면이 열린다.
+  clearPendingSocialSignUp();
+  void runLogin(); // authApi.socialLogin({ code, provider }) → 200 / 401 + 사유 코드 분기
+}, [code, state, provider, goSignIn, runLogin, t]);

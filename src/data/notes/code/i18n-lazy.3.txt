@@ -1,0 +1,28 @@
+// i18n/locales/index.ts — 지운 이유를 남긴 자리
+// 로케일 리소스는 더 이상 static import 하지 않는다.
+// i18next-resources-to-backend 가 사용 시점에 동적으로 import 하므로
+// 각 common.json 은 번들러에 의해 별도 chunk 로 분리된다.
+//
+// 과거에는 아래처럼 10개 언어를 static re-export 했으나,
+// 모두 초기 번들에 포함되어 사용 언어와 무관하게 전송되는 문제가 있었다.
+//   export { default as ko } from './ko/common.json'; // etc.
+export {};
+
+// shared/query-client.ts — 언어가 바뀌면 서버 데이터도 다시
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { subscribeLanguageChange } from '@/i18n';
+import { reportServerError } from './report-server-error';
+
+export function createAppQueryClient(): QueryClient {
+  const queryClient = new QueryClient({
+    queryCache: new QueryCache({ onError: reportServerError }),
+    mutationCache: new MutationCache({ onError: reportServerError }),
+  });
+  // 언어를 바꾸면 서버 데이터도 새 언어(언어 헤더)로 다시 받아야 한다.
+  // 캐시를 통째로 무효화하면 화면에 떠 있는(active) 쿼리는 즉시 재요청되고,
+  // 나머지는 stale 로 표시돼 다음 마운트에서 새 언어로 받아온다.
+  subscribeLanguageChange(() => {
+    void queryClient.invalidateQueries();
+  });
+  return queryClient;
+}

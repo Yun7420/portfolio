@@ -1,0 +1,35 @@
+// layouts/app-layout.tsx (수정 후 · 관련 부분)
+export function AppLayout() {
+  const { pathname } = useLocation();
+  // 로딩 등 전체화면 상태. 켜져 있으면 푸터·플로팅 버튼을 감춘다.
+  const [immersive, setImmersive] = useState(false);
+  // 상담 화면·전체화면 상태에선 푸터를 숨긴다(본문 최소 높이 감싸기도 같은 조건).
+  const showFooter = !immersive && !/\/consult(?:\/|$)/.test(pathname);
+  // ...
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <AppHeader />
+      <main className={`flex-1 ${immersive ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+        <PullToRefreshIndicator pull={pullToRefresh.pull} refreshing={pullToRefresh.refreshing} />
+        {/* 본문을 최소 한 화면 높이로 잡아 푸터를 처음부터 첫 화면 밖에 둔다.
+            데이터가 늦게 그려져도 화면에 보이던 푸터가 밀리지 않아 CLS 가 생기지 않는다.
+            감싸는 div 는 항상 두고 클래스만 바꾼다(구조가 바뀌면 페이지가 다시 마운트됨).
+            푸터가 없는 화면은 h-full 로 두어, 자식의 min-h-full 이 지금처럼 main 높이를 기준으로 잡히게 한다. */}
+        <div className={showFooter ? 'min-h-full' : 'h-full'}>
+          <Outlet />
+        </div>
+        {showFooter ? (
+          <AppFooter className={hasBottomBar(pathname) ? 'pb-[calc(72px+env(safe-area-inset-bottom))]' : ''} />
+        ) : null}
+      </main>
+    </div>
+  );
+}
+
+/* 수정 전 (같은 자리)
+        <Outlet />
+        {immersive || /\/consult(?:\/|$)/.test(pathname) ? null : (
+          <AppFooter ... />
+        )}
+*/

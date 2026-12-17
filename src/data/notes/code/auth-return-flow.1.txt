@@ -1,0 +1,28 @@
+[예전 · Next.js]
+본인인증 창 ──POST(enc_data)──▶ Next 서버(API Route) ── body 추출·복호화 ──▶ 같은 앱 화면에서 처리
+
+[지금 · React SPA, Next 제거 후]
+① 인증 화면 /auth/verify/:flow
+   [인증하기] 클릭 → authApi.requestVerification({ 요청 정보, flow }) ──▶ 백엔드
+                   ◀── { enc_data, token_version_id, integrity_value, dataBody }
+   dataBody → sessionStorage, 숨은 <form> 채워 submit ──────────────▶ 본인인증 창
+② 인증 완료 ──결과──▶ 백엔드 return URL (복호화 전 단계는 백엔드 몫)
+                   ──redirect──▶ 프론트 /verify-return/{find-id|find-password|sign-up}?enc_data=…
+③ VerifyReturn 페이지 (/verify-return/:flow)
+   didSubmitRef 확인 → authApi.completeVerification({ enc_data }) ──▶ 백엔드(복호화·저장)
+                                                 ◀── verificationId 만
+④ flow 로 분기 + replace 이동
+   find-id        → /auth/find-id?verificationId=…        → 아이디 조회
+   find-password  → /auth/find-password?verificationId=…  → 비밀번호 재설정
+   sign-up        → /auth/sign-up?verificationId=…        → 회원가입
+   성공하면 sessionStorage 의 dataBody 삭제
+
+[소셜 로그인]
+로그인 화면 [카카오]/[네이버]
+  → 인가 URL 로 이동 (state 를 만들어 sessionStorage 에 저장)
+콜백 /auth/:provider/login?code=…&state=…
+  provider 잘못됨 / code 없음 / state 불일치 → 안내 후 로그인 화면으로
+  loginAttemptedRef 가 true → 무시 (StrictMode 두 번째 실행)
+  → 이전 가입 대기 정보 삭제 → authApi.socialLogin({ code, provider })
+      200 → 로그인 성공
+      401 + NOT_LINKED → 안내 / NEED_SIGN_UP → 가입 유도 / HAS_ACCOUNT → 기존 계정과 통합

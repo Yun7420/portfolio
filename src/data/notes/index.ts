@@ -1,10 +1,15 @@
+import { authReturnFlow } from './auth-return-flow'
+import { clsFooter } from './cls-footer'
 import { featureFolder } from './feature-folder'
+import { i18nLazy } from './i18n-lazy'
 import { i18nLocales } from './i18n-locales'
 import { inputVsQuery } from './input-vs-query'
 import { modalStack } from './modal-stack'
 import { nonToken401 } from './non-token-401'
 import { queryOptions } from './query-options'
 import { rerenderScope } from './rerender-scope'
+import { rumWebVitals } from './rum-web-vitals'
+import { sentryPii } from './sentry-pii'
 import { tokenRefresh } from './token-refresh'
 import { usageFromApi } from './usage-from-api'
 import { usagePipeline } from './usage-pipeline'
@@ -14,6 +19,11 @@ export type { CodeBlock, Note } from './types'
 
 /** 표시 순서. 프로젝트별로 묶어서 보여 준다 */
 export const notes: Note[] = [
+  rumWebVitals,
+  clsFooter,
+  i18nLazy,
+  sentryPii,
+  authReturnFlow,
   usagePipeline,
   usageFromApi,
   rerenderScope,

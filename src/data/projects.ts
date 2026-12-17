@@ -28,6 +28,7 @@ export const projects: Project[] = [
     ],
     stack: 'React · webpack-bundle-analyzer · Lighthouse CLI · web-vitals · GA4 · i18next · Module Federation · Turborepo',
     cases: ['bundle', 'rum'],
+    notes: ['rum-web-vitals', 'cls-footer', 'i18n-lazy', 'sentry-pii', 'auth-return-flow'],
   },
   {
     name: 'VD-IMS (빔스)',

@@ -1,0 +1,35 @@
+// verify/components/content.tsx — 본인인증 창으로 보낼 숨은 form (action 주소는 상수)
+<form ref={formRef} id="verify-form" method="post" action={VERIFY_ACTION_URL} className="hidden">
+  <input type="hidden" name="m" value="service" />
+  <input ref={encDataRef} type="hidden" name="enc_data" value="" />
+  <input ref={tokenVersionIdRef} type="hidden" name="token_version_id" value="" />
+  <input ref={integrityValueRef} type="hidden" name="integrity_value" value="" />
+</form>
+
+// verify/hooks/use-verification.ts — 백엔드에서 암호화 값을 받아 form 으로 보낸다
+const submitToVerifier = useCallback(async () => {
+  const form = formRef.current;
+  const encInput = encDataRef.current;
+  const tokenInput = tokenVersionIdRef.current;
+  const integrityInput = integrityValueRef.current;
+  if (!form || !encInput || !tokenInput || !integrityInput) return;
+
+  const { data: body } = await authApi.requestVerification({
+    serviceCode: VERIFY_SERVICE_CODE,
+    header: { countryCode: COUNTRY_CODE },
+    body: { requestedAt: formatRequestTime(), requestNo: REQUEST_SEQ, encMode: ENC_MODE },
+    flow, // 백엔드가 인증 뒤 어느 프론트 주소로 돌려보낼지
+  });
+
+  const verify = body?.data;
+  form.target = '_self';
+  encInput.value = verify.enc_data;
+  tokenInput.value = verify.token_version_id;
+  integrityInput.value = verify.integrity_value;
+
+  // 인증 뒤 화면에서 다시 쓸 요청 본문은 sessionStorage 에 (탭 닫으면 사라진다)
+  if (verify.dataBody != null) {
+    sessionStorage.setItem(VERIFY_DATA_BODY_KEY, JSON.stringify(verify.dataBody));
+  }
+  form.submit(); // 페이지가 본인인증 창으로 이동
+}, [flow]);

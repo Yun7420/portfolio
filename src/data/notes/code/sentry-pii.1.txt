@@ -1,0 +1,12 @@
+에러 발생
+ ├ API 에러 (react-query) → QueryCache/MutationCache onError → reportServerError
+ │     axios 아님 → 무시 / status < 500 · 네트워크 끊김 → 무시
+ │     5xx → captureException(tags, api{ method, url(쿼리 제거), status })
+ ├ 렌더 크래시 → ErrorBoundary.componentDidCatch → captureException(componentStack)
+ │                                                 → 「다시 시도」 화면
+ └ 그 밖의 미처리 예외 → Sentry 기본 전역 핸들러
+                 ↓ (전송 직전)
+   beforeBreadcrumb: console 기록 제거, breadcrumb url 쿼리 제거   ← 1차
+   beforeSend:       event.request.url 쿼리 제거                   ← 2차
+   sendDefaultPii:false — IP·쿠키·헤더 안 보냄
+   DSN 비어 있음 → 위 전부 no-op (킬스위치)

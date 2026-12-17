@@ -1,0 +1,20 @@
+[사용자 브라우저]
+  index.html ── 운영 빌드에만 gtag.js 주입 (개발·로컬은 gtag 없음 → 자동 no-op)
+  bootstrap.tsx ── reportWebVitals()
+        │  gtag 없으면 return
+        ▼  import('web-vitals/attribution')   ← 동적 import: 첫 화면 번들 증가 0
+  onLCP / onINP / onCLS / onFCP / onTTFB → sendToGA4
+        │  브라우저가 버퍼에 기록해 둔 값까지 읽음 → 늦게 불러와도 누락 없음
+        ▼
+  gtag('event', 'CLS', { metric_value, metric_rating, navigation_type,
+                          debug_target: 'footer', load_state, ... })
+        ▼
+[GA4 속성]  맞춤 정의 — 측정기준: metric_rating · navigation_type · debug_target · load_state
+                        측정항목: metric_value · inp_input_delay · inp_processing · inp_presentation
+        ▼
+[GA4 탐색]
+  자유 형식 1: 행 이벤트 이름 × metric_rating / 열 기기 카테고리 / 값 이벤트 수 · metric_value
+               → good 비율 = good 이벤트 ÷ 전체, 평균 = metric_value 합 ÷ 이벤트 수
+  자유 형식 2: debug_target × (CLS · poor 필터) → 「무엇이 밀렸나」 1위 = 푸터 (86%)
+        ▼
+[판단] 기준 13일 vs 사후 13일, 같은 캡처 타이밍(기간 끝 다음 날 아침) → 비교 수치

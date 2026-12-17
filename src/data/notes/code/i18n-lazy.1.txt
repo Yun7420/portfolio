@@ -1,0 +1,12 @@
+앱 시작 → i18n/index.ts
+  getInitialLanguage(): 저장된 언어가 지원 언어면 그것, 아니면 'ko'
+  → resourcesToBackend: import('./locales/ko/common.json')   ← ko 조각 하나만 내려받음
+
+사용자가 언어를 en 으로 변경 → setLanguage('en')
+  → 저장 → i18n.changeLanguage('en')
+  → import('./locales/en/common.json')   (~24KB gzip, 처음 한 번만)
+  → 'languageChanged' 이벤트
+       ├ syncDocumentLang → <html lang="en">   (로케일별 폰트 fallback · 동료 작성)
+       └ query-client: invalidateQueries()
+            → 화면에 떠 있는 쿼리는 즉시 재요청, 나머지는 stale
+              (요청 인터셉터가 언어 헤더를 en 으로 바꿔 붙인다)

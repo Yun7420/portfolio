@@ -1,0 +1,43 @@
+// shared/report-server-error.ts
+import axios from 'axios';
+import * as Sentry from '@sentry/react';
+
+/**
+ * API 에러 중 "서버 5xx"만 Sentry 로 보고한다. (팀 결정: react-query 5xx 알림)
+ *
+ * - 4xx(잘못된 요청 등 "예상된" 에러)·네트워크 끊김은 노이즈라 제외한다.
+ * - axios 외 에러(렌더 크래시·미처리 예외)는 ErrorBoundary/전역 핸들러가 따로 잡는다.
+ * - Sentry 미초기화(로컬·DSN 미설정) 시 captureException 은 no-op 이라 안전하다.
+ */
+export function reportServerError(error: unknown): void {
+  // 모니터링 코드는 절대 API 흐름(쿼리/뮤테이션)을 깨면 안 된다.
+  try {
+    if (!axios.isAxiosError(error)) return;
+    const status = error.response?.status;
+    if (status === undefined || status < 500) return; // 5xx 외(4xx·네트워크)는 무시
+    Sentry.captureException(error, {
+      tags: { kind: 'api', http_status: status },
+      contexts: {
+        api: {
+          method: error.config?.method?.toUpperCase() ?? null,
+          url: error.config?.url?.split('?')[0] ?? null, // 쿼리스트링 제거(PII 방지)
+          status,
+        },
+      },
+    });
+  } catch {
+    // 보고 실패는 무시 (API 동작에 영향 없음)
+  }
+}
+
+// shared/error/error-boundary.tsx (일부)
+componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  console.error('Uncaught error:', error, errorInfo);
+  // 잡은 렌더 에러를 Sentry 로 보고(컴포넌트 스택 포함). DSN 미설정 시 no-op.
+  Sentry.captureException(error, {
+    contexts: { react: { componentStack: errorInfo.componentStack } },
+  });
+}
+
+// bootstrap.tsx — 렌더 전에 호출해야 초기 에러도 잡힌다
+initSentry();

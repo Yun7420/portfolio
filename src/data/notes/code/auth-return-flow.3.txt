@@ -1,0 +1,80 @@
+// router/path.ts
+VERIFY_RETURN = '/verify-return/:flow',
+
+// verify-return/constants/flow.ts — URL 값으로 갈 곳을 정한다
+export const verifyReturnPathByFlow: Readonly<Record<string, string>> = {
+  'find-id': RoutePath.FIND_ID,
+  'find-password': RoutePath.FIND_PASSWORD,
+  'sign-up': RoutePath.SIGN_UP,
+};
+
+// verify-return/hooks/use-verify-return.ts — enc_data 를 백엔드로, verificationId 만 들고 이동
+export const useVerifyReturn = () => {
+  const navigate = useNavigate();
+  const { flow = '' } = useParams<{ flow: string }>();
+  const [searchParams] = useSearchParams();
+  const didSubmitRef = useRef(false);
+
+  const encData = searchParams.get('enc_data');
+
+  useEffect(() => {
+    if (didSubmitRef.current || encData == null || encData === '') {
+      return;
+    }
+    const targetPath = verifyReturnPathByFlow[flow];
+    if (targetPath == null) {
+      return;
+    }
+    didSubmitRef.current = true; // 요청 전에 먼저 기록 → effect 가 두 번 돌아도 1번만
+
+    const run = async () => {
+      try {
+        const { data: body } = await authApi.completeVerification({ enc_data: encData });
+        const verificationId = body?.data;
+        if (verificationId == null || verificationId === '') {
+          return;
+        }
+        const qs = new URLSearchParams({ verificationId: String(verificationId) });
+        navigate(`${targetPath}?${qs.toString()}`, { replace: true }); // 뒤로 가기로 재실행 X
+      } catch {
+        return;
+      }
+    };
+    void run();
+  }, [encData, flow, navigate]);
+};
+
+// find-id/hooks/use-find-id.ts (일부) — 같은 verificationId 는 다시 부르지 않는다
+const code = (searchParams.get('verificationId') ?? '').trim();
+const hasCode = code !== '';
+const lastFetchedCodeRef = useRef<string | null>(null);
+
+useEffect(() => {
+  if (!hasCode) {
+    setStatus('missing');
+    setResult(null);
+    lastFetchedCodeRef.current = null;
+    return;
+  }
+  if (lastFetchedCodeRef.current === code) {
+    return;
+  }
+  lastFetchedCodeRef.current = code;
+  setStatus('loading');
+
+  const run = async () => {
+    const { data: body } = await authApi.retrieveUser({
+      findType: 'id',
+      code,
+      dataBody: readVerifyDataBody(), // ① 에서 sessionStorage 에 둔 값
+    });
+    if (body.status === 200 && body.code === 0) {
+      setResult(body.data);
+      setStatus('ready');
+      sessionStorage.removeItem(VERIFY_DATA_BODY_KEY);
+    } else {
+      setStatus('error');
+    }
+  };
+  void run();
+}, [code, hasCode]);
