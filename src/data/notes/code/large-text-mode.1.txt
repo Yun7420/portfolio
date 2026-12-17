@@ -1,0 +1,10 @@
+앱 시작 → App.vue: useTextSizeStore()
+  isLargeTextMode = localStorage['textMode'] === 'true'
+  onMounted → <html data-text-mode="true|false">
+
+설정 「화면 크게 보기」 토글 → setTextMode(true)
+  → watch: localStorage['textMode'] = 'true' + <html data-text-mode="true">
+  → CSS: [data-text-mode='true'] .xxx { font-size: <큰 값>px }
+         ← 약 400곳이 동시에 바뀜, JS 재렌더 없음
+
+로그아웃 → resetAllStores → resetTextMode() → false

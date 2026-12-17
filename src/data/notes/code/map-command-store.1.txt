@@ -1,0 +1,17 @@
+[지도 컴포넌트 구조 — 골격은 동료 프로토타입, 확장은 본인]
+KakaoMap (memo)
+  mapRef · clustererRef · 콜백 ref        ← SDK 객체는 state 가 아니라 ref (화면에 그리는 값이 아니다)
+  effect ① 지도 생성: SDK 로드 후 한 번만  (key · 재시도 때만 다시)
+  effect ② 마커: places · selectedId · pinScale(줌 단계) 가 바뀔 때만 추가/정리 — 지도는 그대로
+            └ 본인 확장: 클러스터러(줌 7 이상) · 줌별 핀 크기 · 캠핑 마커 · fit · 터치/선택
+  콜백은 ref 에 최신값만 갈아 끼움 → effect 의존성에서 제외 → 부모 리렌더가 지도를 건드리지 않는다
+
+[버튼 → 지도 명령 — Zustand 구독]
+현재 위치 · 확대/축소 버튼은 화면 여러 곳에 있고, 지도 객체는 KakaoMap 안 ref 에만 있다
+
+  props 로 콜백 내려보내기   → 단계가 깊어진다
+  state 에 좌표 넣기         → 같은 값을 다시 요청하면 변화가 없어 무시된다
+  요청 번호(sequence) 스토어 → 같은 명령도 번호가 늘어 매번 동작, 지도 컴포넌트 리렌더 0   ← 선택
+
+버튼: requestZoom(+1)  → store.zoomRequest = { sequence: n+1, delta: +1 }
+지도: subscribeZoom(listener) 로 sequence 변화만 구독 → mapRef.current.setLevel(level + delta)

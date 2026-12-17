@@ -1,0 +1,18 @@
+개발자: git tag -a v1.3.17 -m "노트" (main 커밋) → push
+  ↓ release.yml
+  main 조상인지 확인 (아니면 중단 — 다른 브랜치 APK 가 전 기기에 깔리는 사고 방지)
+  APP_VERSION=1.3.17, RELEASE_NOTE=태그 메시지
+  flutter build apk / appbundle --build-name=1.3.17
+  version.json = { version: "1.3.17", release_note, apk_url: <고정 APK 다운로드 주소> }
+  Drive API PATCH: APK 파일[고정 ID] ← app-release.apk / version.json 파일[고정 ID] ← version.json
+                   → 파일 ID = 다운로드 주소가 바뀌지 않는다
+  GitHub Release: apk · aab · version.json (이력 보관)
+
+태블릿 앱 (Android 만)
+  로그인 화면 or 홈 진입 → checkAndPrompt()  (세션당 1회)
+    GET version.json (10초) → latest vs PackageInfo.version → isNewerVersion?
+      아니오 → updateAvailable=false (설정 버튼 숨김)
+      예     → updateAvailable / apkUrl / version 저장 → [업데이트 하시겠습니까] 모달
+               → [업데이트] → 설치 권한 확인 → 스트리밍 다운로드(진행률 %) → 설치 화면
+               → [나중에]   → 설정 화면에서 수동 업데이트 가능
+  로그아웃 → resetSession() → 다음 로그인 화면에서 다시 확인

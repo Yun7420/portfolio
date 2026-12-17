@@ -1,0 +1,14 @@
+[본인인증 — 웹]
+본인인증 창 ──POST(type, enc_data)──▶ /verify-callback.html   ← 정적 SPA 는 POST 를 받을 수 없다
+                                     Express(server.js) 가 받아 302 ──▶ GET /verify-return/{type}?enc_data=…
+                                                                       → SPA 라우트가 enc_data 로 검증 요청
+
+[소셜 로그인 — 웹]
+인가 서버 ──redirect──▶ /auth/{provider}?code=…   (SPA 라우트, 그대로 처리)
+
+[소셜 로그인 — 앱]
+앱이 인앱 브라우저로 인가 서버를 연다
+인가 서버 ──redirect──▶ /{provider}-callback.html?code=…&state=…   (정적 페이지)
+                       페이지 스크립트: location.href = 'app-scheme://auth/{provider}?code=…&state=…'
+                       → OS 가 앱을 앞으로 → 앱이 딥링크 파라미터로 로그인 요청
+  앱 안의 웹뷰는 외부 리다이렉트를 "자기 주소"로 받을 수 없어서 이 한 단계가 필요하다

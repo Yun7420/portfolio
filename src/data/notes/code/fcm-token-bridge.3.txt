@@ -1,0 +1,54 @@
+// composables/push-notifications.ts — 플랫폼마다 토큰이 오는 길이 달라도 받은 뒤는 같다
+const PENDING_ALARM_KEY = 'pendingAlarm'
+
+export async function initPushNotifications(router: Router) {
+  if (!Capacitor.isNativePlatform()) return
+
+  const platform = Capacitor.getPlatform()
+  const sessionStore = useSessionStore()
+  const alarmStore = useNotificationStore()
+  const { openAlarm } = useAlarm(router) // 읽음 처리 → 해당 화면 이동
+
+  if (platform === 'android') {
+    // Android: registration 이벤트가 바로 FCM 토큰
+    PushNotifications.addListener('registration', (token) => {
+      alarmStore.setDeviceToken(token.value)
+    })
+  }
+
+  if (platform === 'ios') {
+    // iOS: 네이티브(AppDelegate)가 FCM 토큰을 받아 웹뷰로 이벤트를 쏜다 → JS 브릿지
+    window.addEventListener('app:fcm-token', (event) => {
+      alarmStore.setDeviceToken((event as CustomEvent<string>).detail)
+    })
+  }
+
+  PushNotifications.addListener('registrationError', (error) => {
+    console.error('Push registration error:', JSON.stringify(error))
+  })
+
+  // 앱을 보고 있을 때 수신 — 지금은 기록만 (인앱 배너 없음)
+  PushNotifications.addListener('pushNotificationReceived', (n) => {
+    console.log('foreground push', n.notification.id)
+  })
+
+  // 알림 탭 — 포그라운드·백그라운드 공통
+  PushNotifications.addListener('pushNotificationActionPerformed', async (n) => {
+    const data = n.notification.data
+    const alarmId = String(data.alarmId)
+    const item = {
+      page: String(data.page),
+      targetId: String(data.targetId),
+      degree: String(data.degree),
+    }
+
+    if (sessionStore.session.access) {
+      openAlarm(alarmId, item)
+    } else {
+      // 로그인 전이면 보관 → 로그인이 끝난 뒤 이어서 처리
+      sessionStorage.setItem(PENDING_ALARM_KEY, JSON.stringify({ alarmId, item }))
+    }
+  })
+
+  await PushNotifications.register()
+}

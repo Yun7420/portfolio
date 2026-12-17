@@ -68,6 +68,7 @@ export const projects: Project[] = [
       '앱에서는 소셜 로그인 콜백을 웹 리다이렉트로 받을 수 없어 커스텀 스킴 딥링크로 앱에 복귀시키는 웹/앱 분기.',
     ],
     stack: 'Vue.js · Ionic · TypeScript · Capacitor · FCM · Axios',
+    notes: ['fcm-token-bridge', 'large-text-mode', 'app-store-review', 'spa-post-callback'],
   },
   {
     name: 'PV-IMS (핌스)',
@@ -114,6 +115,7 @@ export const projects: Project[] = [
     period: '2024.02 – 현재',
     points: ['버전 태그를 push하면 APK·AAB·version.json을 자동 빌드·업로드하고, 앱이 버전을 비교해 앱 안에서 업데이트하는 OTA 파이프라인. 스토어 심사 없이 현장 배포.'],
     stack: 'Flutter · Dart · GitHub Actions · Google Drive API',
+    notes: ['ota-update'],
   },
   {
     name: 'Agent Dashboard',
@@ -139,5 +141,6 @@ export const projects: Project[] = [
     ],
     stack: 'React 19 · TypeScript · Vite · Turborepo · TanStack Query · Zustand · Kakao Maps SDK · orval',
     links: [{ label: '서비스', href: 'https://gadomung.kr' }],
+    notes: ['orval-domain-wrapper', 'map-command-store'],
   },
 ]

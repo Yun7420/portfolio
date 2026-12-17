@@ -1,0 +1,33 @@
+// theme/typography.scss (일부) — 토큰마다 「기본 / 큰」 px 쌍
+@mixin typography($small-size, $large-size, $weight) {
+  font-size: #{$small-size}px;
+  font-weight: $weight;
+  font-family: var(--font-primary);
+  line-height: 1.5;
+  letter-spacing: 0;
+
+  /* 큰 글씨 모드 */
+  [data-text-mode='true'] & {
+    font-size: #{$large-size}px;
+  }
+}
+
+/* Title */
+@mixin title-01-30-bold { @include typography(30, 34, 700); }
+@mixin title-02-26-bold { @include typography(26, 30, 700); }
+@mixin title-03-22-bold { @include typography(22, 26, 700); }
+/* Subtitle */
+@mixin subtitle-01-22-medium { @include typography(22, 24, 500); }
+@mixin subtitle-02-20-medium { @include typography(20, 26, 500); }
+@mixin subtitle-03-18-medium { @include typography(18, 24, 500); }
+/* Body */
+@mixin body-01-20-regular { @include typography(20, 26, 400); }
+@mixin body-02-18-regular { @include typography(18, 24, 400); }
+@mixin body-03-16-regular { @include typography(16, 22, 400); }
+/* Label */
+@mixin label-01-16-medium { @include typography(16, 22, 500); }
+@mixin label-02-14-medium { @include typography(14, 20, 500); }
+@mixin label-03-12-medium { @include typography(12, 16, 500); }
+
+// 사용 예 (컴포넌트 scss)
+.card-title { @include title-03-22-bold; }   // → 22px, 큰 글씨 모드면 26px

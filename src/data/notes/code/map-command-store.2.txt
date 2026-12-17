@@ -1,0 +1,55 @@
+// stores/map-command-store.ts — 「명령」을 요청 번호로 바꿔 쌓는다
+import { create } from "zustand";
+import { subscribeWithSelector } from "zustand/middleware";
+
+type MapControlState = {
+  locateSequence: number;
+  zoomRequest: { sequence: number; delta: number };
+  requestLocate: () => void;
+  requestZoom: (delta: number) => void;
+};
+
+export const useMapCommandStore = create<MapControlState>()(
+  subscribeWithSelector((set) => ({
+    locateSequence: 0,
+    zoomRequest: { sequence: 0, delta: 0 },
+    requestLocate: () => set((s) => ({ locateSequence: s.locateSequence + 1 })),
+    requestZoom: (delta) => set((s) => ({ zoomRequest: { sequence: s.zoomRequest.sequence + 1, delta } })),
+  })),
+);
+
+// 버튼 쪽 — 컴포넌트 밖에서 호출 가능 (훅 아님)
+export const requestLocate = () => useMapCommandStore.getState().requestLocate();
+export const requestZoom = (delta: number) => useMapCommandStore.getState().requestZoom(delta);
+
+// 지도 쪽 — 번호 변화만 구독 (리렌더 없음)
+export const subscribeLocate = (listener: () => void) =>
+  useMapCommandStore.subscribe((s) => s.locateSequence, listener);
+export const subscribeZoom = (listener: (delta: number) => void) =>
+  useMapCommandStore.subscribe(
+    (s) => s.zoomRequest,
+    (req) => listener(req.delta),
+  );
+
+// components/kakao-map.tsx — 지도는 구독만, 실제 이동은 ref 의 지도 객체로
+useEffect(
+  () =>
+    subscribeZoom((delta) => {
+      const map = mapRef.current;
+      if (!map) return;
+      map.setLevel(map.getLevel() + delta, { animate: true });
+    }),
+  [],
+);
+
+useEffect(
+  () =>
+    subscribeLocate(() => {
+      const map = mapRef.current;
+      if (!map) return;
+      navigator.geolocation.getCurrentPosition(({ coords }) => {
+        map.panTo(new kakao.maps.LatLng(coords.latitude, coords.longitude));
+      });
+    }),
+  [],
+);

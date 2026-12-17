@@ -1,0 +1,39 @@
+// src/services/comments/types.ts — 생성 타입을 화면용 이름으로 다시 내보낸다 (스펙이 바뀌면 여기만)
+export type {
+  CommentDto as Comment,
+  CommentsControllerListParams as CommentListParams,
+  CreateCommentDto as CreateCommentInput,
+  /* … */
+} from "../generated/endpoints/comments";
+
+export type CommentListResult = {
+  items: Comment[];
+  page: { page: number; size: number; totalCount: number; hasNext: boolean };
+};
+
+// src/services/comments/comments-api.ts — 봉투를 벗기는 도메인 래퍼
+import { getComments } from "../generated/endpoints/comments";
+import type { Comment, CommentListParams, CommentListResult, CreateCommentInput } from "./types";
+
+const client = getComments();
+
+async function list(reviewId: string, params?: CommentListParams): Promise<CommentListResult> {
+  const envelope = await client.commentsControllerList(reviewId, params);
+  return {
+    items: envelope.data,
+    page: envelope.meta.page ?? { page: 1, size: envelope.data.length, totalCount: envelope.data.length, hasNext: false },
+  };
+}
+
+async function create(reviewId: string, input: CreateCommentInput): Promise<Comment> {
+  const envelope = await client.commentsControllerCreate(reviewId, input);
+  return envelope.data;
+}
+
+export const commentsApi = { list, create /* , update, remove */ };
+
+// 화면 쪽 — 생성 코드의 이름·구조를 모른다
+const { data } = useQuery({
+  queryKey: ["comments", reviewId, params],
+  queryFn: () => commentsApi.list(reviewId, params),
+});

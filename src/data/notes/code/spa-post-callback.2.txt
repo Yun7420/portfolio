@@ -1,0 +1,16 @@
+// server.js — 웹 배포용 Express. 본인인증사는 결과를 POST 로 돌려주는데 정적 앱은 POST 를 못 받는다
+//             → 여기서 받아 GET 으로 바꿔 SPA 라우트로 넘긴다
+app.all('/verify-callback.html', (req, res, next) => {
+  const type = req.query?.type || req.body?.type || ''
+  const encData = req.query?.enc_data || req.body?.enc_data || ''
+  if (req.method === 'POST') {
+    return res.redirect(302, `/verify-return/${type}?enc_data=${encodeURIComponent(encData)}`)
+  }
+  return next() // GET 은 정적 파일 그대로
+})
+
+// public/apple-callback.html (앱 전용) — 외부 리다이렉트를 커스텀 스킴으로 바꿔 앱에 돌아간다
+<script>
+  const params = new URLSearchParams(location.search)
+  location.href = `app-scheme://auth/apple?${params.toString()}`
+</script>

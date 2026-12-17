@@ -1,0 +1,65 @@
+# .github/workflows/release.yml (발췌)
+on:
+  push:
+    tags:
+      - "v*"
+
+# 동일 태그 중복 실행 방지
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    steps:
+      # main 에 있는 커밋만 배포한다.
+      #   이 워크플로는 운영 드라이브(APK·version.json)를 덮어쓴다.
+      #   다른 브랜치 커밋에 v* 태그가 달리면 그 APK 가 전 기기에 설치되므로 막는다.
+      - name: Ensure tag is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::태그 커밋($GITHUB_SHA)이 main 에 없습니다."
+            exit 1
+          fi
+
+      - name: Set version vars
+        run: |
+          TAG="${{ github.ref_name }}"
+          echo "APP_VERSION=${TAG#v}" >> "$GITHUB_ENV"
+          NOTE=$(git tag -l --format='%(contents:subject)' "$TAG")
+          [ -z "$NOTE" ] && NOTE="${TAG#v} 릴리스"
+          echo "RELEASE_NOTE=$NOTE" >> "$GITHUB_ENV"
+
+      - run: flutter build apk --release --build-name="$APP_VERSION"
+      - run: flutter build appbundle --release --build-name="$APP_VERSION"
+
+      # version.json 생성 (OTA 메타데이터)
+      #   apk_url 은 Drive 의 고정 APK 파일 1개를 가리킨다 (매 릴리스 같은 파일의 내용만 교체)
+      - name: Generate version.json
+        run: |
+          jq -n \
+            --arg version "$APP_VERSION" \
+            --arg note "$RELEASE_NOTE" \
+            --arg apk_url "${{ secrets.APK_DOWNLOAD_URL }}" \
+            '{version: $version, release_note: $note, apk_url: $apk_url}' > version.json
+
+      # 구글 드라이브 업로드 — 기존 파일을 ID 유지한 채 덮어쓰기
+      #   APK 와 version.json 의 '내용만' 교체 → 파일 ID/URL 유지 → 배포된 앱이 아는 주소가 그대로
+      - name: Upload to Google Drive
+        env:
+          DRIVE_SA_KEY: ${{ secrets.GDRIVE_SERVICE_ACCOUNT }}
+          APK_FILE_ID: ${{ secrets.APK_FILE_ID }}
+          VERSION_FILE_ID: ${{ secrets.VERSION_FILE_ID }}
+        run: |
+          python3 - <<'PY'
+          # (서비스 계정 인증 → requests 세션 s 생략)
+          def update(fid, path, mime):
+              url = f"https://www.googleapis.com/upload/drive/v3/files/{fid}?uploadType=media&supportsAllDrives=true"
+              with open(path, "rb") as f:
+                  r = s.patch(url, data=f, headers={"Content-Type": mime})
+              r.raise_for_status()
+          update(os.environ["APK_FILE_ID"], "build/app/outputs/flutter-apk/app-release.apk",
+                 "application/vnd.android.package-archive")
+          update(os.environ["VERSION_FILE_ID"], "version.json", "application/json")
+          PY

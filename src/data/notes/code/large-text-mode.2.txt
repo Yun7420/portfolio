@@ -1,0 +1,30 @@
+// stores/use-text-size-store.ts (전체)
+import { defineStore } from 'pinia'
+import { ref, watch, onMounted } from 'vue'
+
+const STORAGE_KEY = 'textMode'
+
+export const useTextSizeStore = defineStore('textMode', () => {
+  const isLargeTextMode = ref(localStorage.getItem(STORAGE_KEY) === 'true')
+
+  // 값이 바뀌면 저장 + <html data-text-mode> 갱신 → CSS 가 알아서 바꾼다
+  watch(isLargeTextMode, (value) => {
+    localStorage.setItem(STORAGE_KEY, String(value))
+    document.documentElement.setAttribute('data-text-mode', String(value))
+  })
+
+  // 첫 주입 (이 store 는 App.vue setup 에서 처음 만들어진다)
+  onMounted(() => {
+    document.documentElement.setAttribute('data-text-mode', String(isLargeTextMode.value))
+  })
+
+  const setTextMode = (value: boolean) => {
+    isLargeTextMode.value = value
+  }
+
+  const resetTextMode = () => {
+    isLargeTextMode.value = false
+  }
+
+  return { isLargeTextMode, setTextMode, resetTextMode }
+})

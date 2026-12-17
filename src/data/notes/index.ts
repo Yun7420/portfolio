@@ -1,15 +1,22 @@
+import { appStoreReview } from './app-store-review'
 import { authReturnFlow } from './auth-return-flow'
 import { clsFooter } from './cls-footer'
+import { fcmTokenBridge } from './fcm-token-bridge'
 import { featureFolder } from './feature-folder'
 import { i18nLazy } from './i18n-lazy'
 import { i18nLocales } from './i18n-locales'
 import { inputVsQuery } from './input-vs-query'
+import { largeTextMode } from './large-text-mode'
+import { mapCommandStore } from './map-command-store'
 import { modalStack } from './modal-stack'
 import { nonToken401 } from './non-token-401'
+import { orvalDomainWrapper } from './orval-domain-wrapper'
+import { otaUpdate } from './ota-update'
 import { queryOptions } from './query-options'
 import { rerenderScope } from './rerender-scope'
 import { rumWebVitals } from './rum-web-vitals'
 import { sentryPii } from './sentry-pii'
+import { spaPostCallback } from './spa-post-callback'
 import { tokenRefresh } from './token-refresh'
 import { usageFromApi } from './usage-from-api'
 import { usagePipeline } from './usage-pipeline'
@@ -34,6 +41,13 @@ export const notes: Note[] = [
   modalStack,
   i18nLocales,
   featureFolder,
+  fcmTokenBridge,
+  largeTextMode,
+  appStoreReview,
+  spaPostCallback,
+  otaUpdate,
+  orvalDomainWrapper,
+  mapCommandStore,
 ]
 
 export const findNote = (id: string) => notes.find((n) => n.id === id)

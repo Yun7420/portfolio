@@ -1,0 +1,26 @@
+// orval.config.ts (web 부분) — 태그로 나눠 생성, 호출은 우리 axios(customInstance)로
+web: {
+  input: {
+    target: "../backend/openapi.json",
+    filters: { mode: "include", tags: [/^user-/, "camping", "health", "reviews", "comments" /* … */] },
+  },
+  output: {
+    client: "axios",
+    httpClient: "axios",
+    mode: "tags-split",            // 태그(도메인)마다 파일 하나
+    clean: true,
+    namingConvention: "kebab-case",
+    target: "./apps/web/src/services/generated/endpoints",
+    schemas: "./apps/web/src/services/generated/models",
+    override: {
+      header: false,
+      mutator: { path: "./apps/web/src/services/custom-instance.ts", name: "customInstance" },
+    },
+  },
+},
+
+// src/services/custom-instance.ts — 생성 코드가 부르는 단 하나의 입구 (토큰·에러 처리는 apiInstance 에)
+export const customInstance = async <T>(config: AxiosRequestConfig, options?: AxiosRequestConfig): Promise<T> => {
+  const response = await apiInstance<T>({ ...config, ...options });
+  return response.data;
+};

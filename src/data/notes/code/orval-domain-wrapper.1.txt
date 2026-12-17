@@ -1,0 +1,13 @@
+백엔드 openapi.json
+  ↓ orval (tags-split, mutator = customInstance)       ← 호출 함수 + 타입 생성, 호출은 우리 axios 한 곳으로
+  ↓ split-generated-models.mjs                         ← 한 도메인만 쓰는 타입은 그 도메인에, 여럿이 쓰면 shared 로
+services/generated/{endpoints,models}/…                     ← 화면에서 직접 import 하지 않는다
+  ↓ 도메인 래퍼 services/<도메인>/{types.ts, <도메인>-api.ts}  ← 봉투(data/meta) 벗기기 + 화면용 이름으로 재수출
+화면 · 스토어                                          ← 래퍼만 본다
+
+[실제로 흡수한 변경 — 한 커밋]
+백엔드에 「함께 간 장소」(리뷰) API 추가 → PlaceSummaryDto 를 장소·리뷰 두 태그가 같이 쓰게 됨
+→ 재생성 때 후처리 스크립트가 이 타입을 places 에서 shared 로 옮김
+→ 수정한 곳: 래퍼 services/places/types.ts 의 import 경로 6줄
+→ PlaceSummary 를 쓰는 화면·스토어 9개 파일(카드 · 지도 · 홈 · 즐겨찾기/최근 스토어 …): 수정 0
+   (필드 이름이 바뀐 사례가 아니라 생성 타입의 "위치"가 바뀐 사례 — 래퍼가 생성 코드의 구조 변화를 흡수)

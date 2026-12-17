@@ -1,0 +1,30 @@
+// services/login/apple-controller.ts — Apple 로그인: 웹 OAuth(code) + 앱은 인앱 브라우저 → 딥링크 복귀
+const { env } = import.meta
+const OAUTH_STATE_KEY = 'oauth.state'
+
+export function useAppleLogin() {
+  const isApp = Capacitor.isNativePlatform()
+
+  async function loginWithApple() {
+    // state 앞에 app/web 을 붙여 콜백이 어느 환경에서 시작했는지 알고, 뒤의 난수로 내가 시작한 요청인지 확인한다
+    const state = `${isApp ? 'app' : 'web'}.${crypto.randomUUID()}`
+    sessionStorage.setItem(OAUTH_STATE_KEY, state)
+
+    const webRedirect = `${env.VITE_APP_ORIGIN}/auth/apple`
+    const appRedirect = `${env.VITE_APP_ORIGIN}/apple-callback.html` // 정적 페이지 → 커스텀 스킴으로 앱 복귀
+    const redirectUri = isApp ? appRedirect : webRedirect
+
+    const appleAuthUrl = [
+      'https://appleid.apple.com/auth/authorize',
+      '?response_type=code',
+      `&client_id=${encodeURIComponent(env.VITE_APPLE_SERVICE_ID)}`,
+      `&redirect_uri=${encodeURIComponent(redirectUri)}`,
+      `&state=${encodeURIComponent(state)}`,
+    ].join('')
+
+    if (isApp) await Browser.open({ url: appleAuthUrl }) // 인앱 브라우저 (웹뷰 쿠키와 분리)
+    else window.location.replace(appleAuthUrl)
+  }
+
+  return { loginWithApple }
+}

@@ -1,0 +1,26 @@
+// services/login/session-controller.ts — Android 는 토큰이 늦게 올 수 있어 잠깐 기다렸다 보낸다
+export async function ensureDeviceToken() {
+  if (!Capacitor.isNativePlatform()) return alarmStore.deviceToken
+  try {
+    return await waitFor(() => alarmStore.deviceToken, 200, 80) // 200ms × 최대 80회
+  } catch {
+    return alarmStore.deviceToken
+  }
+}
+
+// services/login/member-controller.ts — 가입·로그인 요청에 앱 여부와 토큰을 함께 보낸다
+const is_app = Capacitor.isNativePlatform()
+await postData(`${API_BASE}/auth/register`, {
+  /* … */
+  is_app,
+  device_token: await ensureDeviceToken(),
+})
+
+// services/login/social-controller.ts — 로그인이 끝나면 보관해 둔 알림을 이어서 처리
+const pending = JSON.parse(sessionStorage.getItem(PENDING_ALARM_KEY) ?? '{}')
+if (pending && Object.keys(pending).length > 0) {
+  const { openAlarm } = useAlarm(router)
+  openAlarm(pending.alarmId, pending.item)
+  sessionStorage.removeItem(PENDING_ALARM_KEY)
+  return
+}

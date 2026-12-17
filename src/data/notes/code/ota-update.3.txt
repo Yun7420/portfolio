@@ -1,0 +1,94 @@
+// lib/services/update_service.dart (발췌)
+class UpdateService {
+  // version.json 의 고정 다운로드 주소 (파일 ID 는 빌드 설정에서)
+  static const String _versionUrl = String.fromEnvironment('VERSION_JSON_URL');
+
+  /// 로그인 세션당 한 번만 안내한다. 로그인 화면에 머무르면(토큰 없음) 거기서,
+  /// 토큰으로 바로 홈에 들어가면 홈에서 확인한다.
+  /// 화면 이동·홈 복귀마다 확인하지 않아 접종 진행 중에는 뜨지 않는다.
+  static bool _checkedThisSession = false;
+
+  /// 로그아웃 시 호출해 다음 로그인 화면에서 다시 확인하게 한다.
+  static void resetSession() => _checkedThisSession = false;
+
+  Future<void> checkAndPrompt(BuildContext context, {VoidCallback? onAccepted}) async {
+    if (_checkedThisSession || !Platform.isAndroid) return;
+    _checkedThisSession = true;
+    const storage = FlutterSecureStorage();
+    try {
+      final release = await checkForUpdate();
+      if (release == null) {
+        // 업데이트 없음 → 설정 화면 버튼 숨김
+        await storage.write(key: StorageKeys.updateAvailable, value: 'false');
+        return;
+      }
+      final apkUrl = release['apk_url'] as String?;
+      if (apkUrl == null) return;
+      final latestVersion = release['version'] as String;
+
+      // 모달을 닫아도 설정 화면에서 수동 업데이트할 수 있도록 상태 저장
+      await storage.write(key: StorageKeys.updateAvailable, value: 'true');
+      await storage.write(key: StorageKeys.updateApkUrl, value: apkUrl);
+      await storage.write(key: StorageKeys.updateVersion, value: latestVersion);
+
+      if (!context.mounted) return;
+      await showUpdateFlow(context, version: latestVersion, apkUrl: apkUrl, onAccepted: onAccepted);
+    } catch (e) {
+      logger.e('업데이트 체크 실패: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>?> checkForUpdate() async {
+    final versionInfo = await getLatestRelease(); // GET version.json, 10초 타임아웃
+    if (versionInfo == null) return null;
+    final latestVersion = (versionInfo['version'] as String).split('+')[0].split('-')[0];
+    final packageInfo = await PackageInfo.fromPlatform();
+    final currentVersion = packageInfo.version.split('+')[0].split('-')[0];
+    return isNewerVersion(latestVersion, currentVersion) ? versionInfo : null;
+  }
+
+  // 권한 → 다운로드 → 설치 화면
+  Future<void> downloadAndInstall(String apkUrl, {void Function(int percent)? onProgress}) async {
+    final status = await Permission.requestInstallPackages.status;
+    if (!status.isGranted) {
+      final result = await Permission.requestInstallPackages.request();
+      if (!result.isGranted) {
+        logger.e('APK 설치 권한이 거부되었습니다');
+        return;
+      }
+    }
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/app_update.apk');
+    if (await file.exists()) await file.delete();
+    try {
+      await _downloadTo(apkUrl, file, onProgress);
+      final result = await OpenFilex.open(file.path); // Android 설치 화면
+      if (result.type != ResultType.done) logger.e('APK 실행 실패: ${result.message}');
+    } catch (e) {
+      throw Exception('다운로드 실패');
+    }
+  }
+
+  /// 스트리밍으로 받아 파일에 쓰고, 전체 길이를 알 때만 진행률(0~100)을 알린다.
+  Future<void> _downloadTo(String url, File file, void Function(int percent)? onProgress) async {
+    final client = http.Client();
+    try {
+      final response = await client.send(http.Request('GET', Uri.parse(url)));
+      if (response.statusCode != 200) throw HttpException('HTTP ${response.statusCode}');
+      final total = response.contentLength ?? 0;
+      var received = 0;
+      final sink = file.openWrite();
+      try {
+        await for (final chunk in response.stream) {
+          sink.add(chunk);
+          received += chunk.length;
+          if (total > 0) onProgress?.call(received * 100 ~/ total);
+        }
+      } finally {
+        await sink.close();
+      }
+    } finally {
+      client.close();
+    }
+  }
+}

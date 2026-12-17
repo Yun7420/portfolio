@@ -1,0 +1,22 @@
+[iOS]
+앱 시작 → FirebaseApp.configure() → Messaging.delegate = self
+PushNotifications.register() (JS) → iOS 가 APNs 토큰 발급
+  → didRegisterForRemoteNotificationsWithDeviceToken                (동료 작성)
+       ├ Messaging.messaging().apnsToken = deviceToken   ← APNs 토큰을 Firebase 에 연결
+       └ Capacitor 에도 전달 (registration 이벤트 = APNs 토큰, JS 는 iOS 에서 안 씀)
+  → Firebase 가 FCM 토큰 발급 → messaging(_:didReceiveRegistrationToken:)   (본인)
+       → webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('app:fcm-token', {detail:'<token>'}))")
+  → JS: window 'app:fcm-token' → alarmStore.setDeviceToken(token)
+
+[Android]
+PushNotifications.register() → 'registration' 이벤트 (이미 FCM 토큰) → alarmStore.setDeviceToken(token)
+
+[공통 — 가입·로그인]
+요청 본문에 is_app(앱/웹) + device_token 을 함께 보냄 → 서버가 기기별 발송 대상 등록
+Android 는 토큰이 늦게 올 수 있어 ensureDeviceToken() 으로 잠깐 기다렸다 보냄
+
+[공통 — 알림 탭]
+'pushNotificationActionPerformed' → data{ alarmId, page, targetId, … }
+  ├ 로그인 O → markAlarmRead(alarmId) → 해당 화면으로 goPage(item)
+  └ 로그인 X → sessionStorage.pendingAlarm = { alarmId, item }
+                  → (로그인 성공 → 약관·온보딩 확인 뒤) 꺼내서 같은 처리 → 삭제
