@@ -5,7 +5,7 @@ import layout from './code/cls-footer.2.txt?raw'
 export const clsFooter: Note = {
   id: 'cls-footer',
   project: '안심예방접종 통합서비스',
-  title: 'CLS poor 44% → 0% — 늦게 그려지는 본문에 밀리던 푸터를 첫 화면 밖으로',
+  title: 'CLS poor 44.4% → 0% — 늦게 그려지는 본문에 밀리던 푸터를 첫 화면 밖으로',
   oneLine: '실사용자 데이터의 원인 요소(debug_target)에서 모바일 CLS poor의 86%가 푸터임을 특정. 본문을 최소 한 화면 높이로 잡아 푸터가 처음부터 화면 밖에 있게 했다. 수정 전후 각 13일, poor 44.4% → 0%.',
   period: '2026.11',
   problem: [

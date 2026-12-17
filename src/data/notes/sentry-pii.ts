@@ -38,7 +38,7 @@ export const sentryPii: Note = {
     'Sentry 미초기화면 captureException이 no-op이라 로컬·개발 서버에서 조건문 없이 같은 코드를 쓴다.',
   ],
   limits: [
-    '"ErrorBoundary로 렌더 크래시만"은 정확하지 않다. Sentry 기본 전역 핸들러(미처리 예외·unhandled rejection)는 켜져 있다. 정확히는 "API 에러는 5xx만, 그 밖엔 렌더 크래시와 미처리 예외".',
+    'ErrorBoundary가 렌더 크래시를 잡지만 그게 전부는 아니다. Sentry 기본 전역 핸들러(미처리 예외·unhandled rejection)도 켜져 있다. 정확히는 "API 에러는 5xx만, 그 밖엔 렌더 크래시와 미처리 예외".',
     '「입력값 차단」은 sendDefaultPii false + 리플레이 끔으로 생기는 효과다. 입력값을 따로 지우는 코드는 없다.',
     '에러 메시지·스택 안에 이름이 들어가는 경우(예: 사용자 값을 넣은 Error 메시지)는 막지 못한다. 코드 규칙(에러 메시지에 사용자 값 넣지 않기)으로 보완해야 한다.',
   ],
