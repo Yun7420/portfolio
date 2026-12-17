@@ -48,7 +48,7 @@ jobs:
       #   APK 와 version.json 의 '내용만' 교체 → 파일 ID/URL 유지 → 배포된 앱이 아는 주소가 그대로
       - name: Upload to Google Drive
         env:
-          DRIVE_SA_KEY: ${{ secrets.GDRIVE_SERVICE_ACCOUNT }}
+          DRIVE_SA_KEY: ${{ secrets.DRIVE_SERVICE_ACCOUNT }}
           APK_FILE_ID: ${{ secrets.APK_FILE_ID }}
           VERSION_FILE_ID: ${{ secrets.VERSION_FILE_ID }}
         run: |
