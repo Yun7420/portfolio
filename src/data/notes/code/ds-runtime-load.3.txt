@@ -1,0 +1,13 @@
+# (DS 정적 서버) nginx — 교차 출처 로딩 + 보안 헤더 유지 (발췌)
+location ^~ /dist/ {
+    include /etc/nginx/snippets/security-headers.conf;   # location 안에 add_header 가 있으면 상위 블록의 보안 헤더가 상속되지 않는다 → 여기서 다시 include
+    try_files $uri =404;                                  # SPA 폴백 제외 — 없는 CSS 가 index.html(200) 로 오면 nosniff 에 막히고 원인이 안 보인다
+    expires off;
+    add_header Cache-Control "no-cache" always;          # latest 주소는 고정 → 해시를 못 붙임 → 매번 확인(304)
+    add_header Access-Control-Allow-Origin "*" always;   # 공개 정적 파일 · 쿠키 없음. 404 에도 붙여야 콘솔에 원인이 정확히 보인다
+}
+
+# 겪은 것
+#   /dist/ 응답에서만 HSTS 등 보안 헤더가 사라짐  ← location 안 add_header 가 상위 상속을 끊음
+#   없는 DS 파일을 요청했는데 200 HTML + MIME 오류  ← 문서 사이트 SPA 폴백 + nosniff
+#   DS 를 올렸는데 제품이 그대로                   ← 패키지 import 로 번들에 박힘 / 브라우저 캐시

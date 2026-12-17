@@ -1,0 +1,48 @@
+// packages/js/src/init.js (발췌) — 요소마다 연결하지 않고 document 에 한 번(위임)
+function clearInput(input) {
+  // 원래 setter 로 넣어야 React 같은 제어 입력도 바뀐 것으로 보고 onChange 를 부른다
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, '');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+}
+
+export function init({ toast = true } = {}) {
+  const onClick = (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target) return;
+
+    // 비활성 요소: 캡처 단계에서 프레임워크 핸들러보다 먼저 막는다
+    if (target.closest(':is(.ds-button, .ds-page, .ds-menu > [role^="menuitem"])[aria-disabled="true"]')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    // 검색 입력 지우기
+    const clear = target.closest('.ds-search-clear');
+    if (clear) {
+      const input = clear.closest('.ds-search')?.querySelector('input');
+      if (input) clearInput(input);
+      return;
+    }
+    // 모달 열기: <button data-ds-open="dialog-id">
+    const opener = target.closest('[data-ds-open]');
+    if (opener) {
+      const d = document.getElementById(opener.dataset.dsOpen ?? '');
+      if (d instanceof HTMLDialogElement) openModal(d);
+      return;
+    }
+    // … 닫기 · 배경 클릭(누른 곳과 뗀 곳이 모두 배경일 때만 닫는다 — 글자 드래그하다 배경에서 떼면 안 닫히게. alertdialog 는 제외)
+  };
+
+  document.addEventListener('pointerdown', onPointerDown, true);
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('keydown', onKeydown, true); // Esc · 화살표 · Tab 순환
+
+  // 반환값은 정리 함수 — 제품이 언마운트할 때 부른다
+  return () => {
+    document.removeEventListener('pointerdown', onPointerDown, true);
+    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('keydown', onKeydown, true);
+  };
+}
+// React·Vue 가 다시 그려도 재연결이 필요 없다 = 프레임워크 독립

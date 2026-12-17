@@ -1,0 +1,57 @@
+// apps/host/src/remote/registry.ts — 런타임에 remote 등록·로딩
+import { loadRemote, registerRemotes } from '@module-federation/enhanced/runtime';
+
+/**
+ * remote 주소는 빌드에 넣지 않고 /remotes.json 에서 읽는다.
+ * → remote 를 따로 배포하거나 롤백해도 host 는 다시 빌드하지 않는다.
+ */
+export async function registerRuntimeRemotes() {
+  const res = await fetch('/remotes.json', { cache: 'no-store' });
+  const entries = (await res.json()) as Record<string, string>;
+  registerRemotes(
+    Object.entries(entries)
+      .filter(([name]) => !name.startsWith('_')) // "_comment" 같은 메타 키 제외
+      .map(([name, entry]) => ({ name, entry })),
+  );
+}
+
+const cache = new Map<string, Promise<RemoteModule>>();
+
+/** 같은 remote 는 한 번만 받아온다 (사이드바·라우트가 같은 Promise 를 공유) */
+export function loadRemoteModule(name: string): Promise<RemoteModule> {
+  let promise = cache.get(name);
+  if (!promise) {
+    promise = loadRemote<RemoteModule>(`${name}/module`).then((mod) => {
+      if (!mod) throw new Error(`remote "${name}" 를 불러오지 못했습니다.`);
+      registerMocks(mod);
+      return mod;
+    });
+    // 실패한 요청은 캐시에서 빼서 '다시 시도' 가 가능하게
+    promise.catch(() => cache.delete(name));
+    cache.set(name, promise);
+  }
+  return promise;
+}
+
+// packages/config/src/contract.ts — host ↔ remote 계약. host 는 이것만 안다
+export interface RemoteMenu {
+  basePath: string;        // '/inventory'
+  labelKey: string;        // i18n 키
+  items: { path: string; labelKey: string }[];
+}
+
+export interface RemoteModule {
+  menu: RemoteMenu;
+  routes: RouteObject[];   // basePath 아래 세부 라우트는 remote 가 소유
+  mocks?: () => Promise<{ default: readonly object[] }>;
+}
+
+// deploy/dev/remotes.json — 환경마다 이 파일만 다르다
+{
+  "_comment": "host 가 실행 시 읽는 remote 목록. 빌드에 들어가지 않는다",
+  "dashboard": "/remotes/dashboard/mf-manifest.json",
+  "inventory": "/remotes/inventory/mf-manifest.json",
+  "adverse-event": "/remotes/adverse-event/mf-manifest.json",
+  "insight": "/remotes/insight/mf-manifest.json",
+  "settings": "/remotes/settings/mf-manifest.json"
+}

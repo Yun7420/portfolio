@@ -1,0 +1,28 @@
+# .github/workflows/ci.release.yml (발췌) — 운영은 Release 발행, 번호별 보관
+on: { release: { types: [published] } }
+concurrency: { group: deploy-prod, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  deploy:
+    runs-on: <운영 전용 self-hosted 러너>     # 조직 공용 러너가 같이 보여 전용 라벨 필수
+    steps:
+      # 태그 번호 = tokens · css · js package.json 번호 확인 → install → typecheck → build → _out 조립
+      #   _out/dist/latest/   ← 제품이 보는 고정 주소
+      #   _out/dist/<버전>/   ← 번호별 보관 (되돌리기 · 버전 고정용)
+      - name: Sync to server
+        run: |
+          rsync -a --no-o --no-g --delete \
+            --filter='P /dist/[0-9]*/' \
+            --chmod=D755,F644 \
+            _out/ "$TARGET/"
+          # P /dist/[0-9]*/ : 이전 번호 폴더는 --delete 에서 보호
+          # --no-o --no-g    : 서버 폴더 주인·그룹 규칙 유지 (배포 후 점검에서 발견)
+
+      - name: Post-deploy check
+        run: |
+          for path in / /dist/latest/ds.css /dist/latest/js/index.js "/dist/$VERSION/ds.css"; do
+            curl -fsS -o /dev/null -w '%{http_code}\n' --resolve "$HOST:443:<서버 자기 주소>" "https://$HOST$path"
+          done
+
+# 개발 DS 는 main push 로 같은 절차(개발 서버 · 약 30초). 운영은 Release 한 번 = 운영 전 제품 반영.
+# 함정: Release 는 태그 시점의 워크플로로 돈다 → 워크플로를 고쳤으면 그 커밋에 태그를 달아야 한다.

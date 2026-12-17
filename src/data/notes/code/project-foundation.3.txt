@@ -1,0 +1,34 @@
+// (전자예진) lib/base-config/tailwind.base.config.js — 사내 디자인 시스템과 같은 토큰 이름
+// "토큰 이름(ds-*)을 사용자 웹의 디자인 시스템과 일부러 맞춘다.
+//  → 컴포넌트를 두 프로젝트 사이에서 그대로 복사할 수 있다"
+module.exports = {
+  theme: {
+    extend: {
+      fontSize: {
+        'ds-p1': ['15px', '24px'],
+        'ds-p2': ['14px', '22px'],
+        'ds-t1': ['19px', '30px'],
+        'ds-t2': ['17px', '26px'],
+        'ds-h1': ['40px', '60px'],
+        'ds-h2': ['32px', '48px'],
+      },
+      borderRadius: { 'ds-sm': '6px', 'ds-md': '8px', 'ds-lg': '12px', 'ds-xl': '16px' },
+      colors: { 'ds-primary': 'var(--color-primary)' /* … */ },
+    },
+  },
+};
+
+/* (핌스) packages/ui/src/styles/tokens.css — shadcn/ui neutral + 브랜드 에메랄드(oklch h 162)
+   host·remote 모두 이 파일을 import → 여기 값만 바꾸면 전 remote 에 반영 */
+:root {
+  --radius: 0.5rem;                       /* 카드 8px · 버튼/입력 6px · 배지 4px */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --primary: oklch(0.47 0.152 162);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-solid: oklch(0.47 0.152 162);
+  --muted: oklch(0.97 0 0);
+  --border: oklch(0.922 0 0);
+  --ring: oklch(0.47 0.152 162);
+  /* … */
+}

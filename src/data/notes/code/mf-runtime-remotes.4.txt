@@ -1,0 +1,36 @@
+# deploy.reusable.yml (발췌) — 배포 전 멈춤 / 배포 후 확인
+      - name: Verify build output
+        run: |
+          set -euo pipefail
+          test -f "${BUILD_OUTPUT_DIR}/index.html" || { echo "Missing index.html"; exit 1; }
+          test -f "${BUILD_OUTPUT_DIR}/remotes.json" || { echo "Missing remotes.json"; exit 1; }
+          for r in dashboard inventory adverse-event insight settings; do
+            test -f "${BUILD_OUTPUT_DIR}/remotes/${r}/mf-manifest.json" || { echo "Missing remote: ${r}"; exit 1; }
+          done
+          # host 의 JS 경로가 상대 경로면 하위 주소에서 새로고침할 때 빈 화면이 된다 → 서버에 올리기 전에 멈춘다
+          for src in $(grep -o '<script[^>]*src="[^"]*"' "${BUILD_OUTPUT_DIR}/index.html" | sed 's/.*src="\([^"]*\)"/\1/'); do
+            case "${src}" in /*) ;; *) echo "Relative script path in index.html: ${src}"; exit 1 ;; esac
+          done
+
+      # ... (백업 3개 → 교체)
+
+      - name: Post-deploy check
+        run: |
+          set -euo pipefail
+          ok() { curl -sf -o /dev/null -m 15 -H "Host: ${host}" "http://localhost$1" || { echo "Not 200: $1"; exit 1; }; }
+          ok /
+          ok /dashboard/dashboard                       # 하위 주소로 바로 들어와도 index.html 이 나와야 한다
+          # 하위 주소에서 JS 를 요청했을 때 진짜 JS 인지 (index.html 로 폴백되면 실행이 막힌다)
+          js=$(grep -o 'src="/static/js/[^"]*"' "${DEPLOY_PATH}/index.html" | head -1 | sed 's/src="\(.*\)"/\1/')
+          curl -sI -m 15 -H "Host: ${host}" "http://localhost/dashboard${js}" | grep -qi 'content-type: .*javascript' || { echo "JS fallback to HTML"; exit 1; }
+
+          # 배포마다 내용이 바뀌는 목록 파일은 캐시되면 안 된다.
+          # 캐시되면 브라우저가 옛 파일 이름(해시)을 찾다가 404 가 난다 (nginx 설정 실수로 실제로 겪음).
+          no_cache() {
+            cc=$(curl -sI -m 15 -H "Host: ${host}" "http://localhost$1" | grep -i '^cache-control' | tr -d '\r' || true)
+            echo "HEAD $1 -> ${cc:-(none)}"
+            echo "${cc}" | grep -qi 'no-cache' || { echo "Not no-cache: $1"; exit 1; }
+            if echo "${cc}" | grep -qi -E 'max-age=[1-9]|immutable'; then echo "Cached too long: $1"; exit 1; fi
+          }
+          no_cache /remotes.json
+          for r in dashboard inventory adverse-event insight settings; do no_cache "/remotes/${r}/mf-manifest.json"; done

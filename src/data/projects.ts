@@ -82,6 +82,7 @@ export const projects: Project[] = [
     ],
     stack: 'React · TypeScript · Rsbuild · Module Federation · Turborepo · Tailwind CSS · shadcn/ui · Vitest · GitHub Actions · nginx',
     cases: ['mf'],
+    notes: ['mf-runtime-remotes', 'ci-changed-units'],
   },
   {
     name: '사내 디자인 시스템',
@@ -96,6 +97,7 @@ export const projects: Project[] = [
       'axe-core로 테마 4종 × 라이트·다크 8조합 접근성 위반 0. 명도 대비 미달 1건을 찾아 수정.',
     ],
     stack: 'CSS(Cascade Layers · Custom Properties) · Vanilla JS · React · Rsbuild · pnpm workspace · nginx · GitHub Actions · axe-core',
+    notes: ['ds-framework-free', 'ds-runtime-load'],
   },
   {
     name: '신규 프로젝트 표준 구축',
@@ -108,6 +110,7 @@ export const projects: Project[] = [
       '홈페이지: PR 검증을 바뀐 패키지와 그 패키지를 쓰는 패키지만 검사하도록(turbo --filter) 해 CI 시간 단축.',
     ],
     stack: 'React 19 · TypeScript · Vite · Tailwind CSS · Zod · react-hook-form · Jotai · TanStack Query · Turborepo · nginx · Let’s Encrypt',
+    notes: ['reusable-deploy', 'pr-ci-filter', 'login-form-stack', 'project-foundation'],
   },
   {
     name: '미란다',

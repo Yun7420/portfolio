@@ -1,0 +1,39 @@
+// hooks/use-login.ts — 요청은 useMutation. 성공 → 스토어 저장·아이디 저장·이동 / 실패 → 서버 문구 우선
+export function useLogin() {
+  const navigate = useNavigate();
+  const actions = useAuthActions();
+  const { t } = useTranslation();
+
+  return useMutation({
+    mutationFn: (input: LoginInput) => requestLogin(input),
+    onSuccess: ({ data }, input) => {
+      actions.onLogin(data); // 토큰·사용자 → Jotai 스토어
+      input.saveId ? setSavedLoginId(input.authId) : clearSavedLoginId();
+      navigate('/home', { replace: true, viewTransition: true });
+    },
+    onError: (error) => {
+      // 서버 메시지는 요청 언어 헤더로 이미 번역돼 온다 → 있으면 그대로, 없으면 우리 키
+      const message =
+        error instanceof ApiError
+          ? error.code !== -1 && error.message
+            ? error.message
+            : t(LOGIN_I18N_KEYS.errors.invalid)
+          : t(LOGIN_I18N_KEYS.errors.unknown);
+      toast.danger(message);
+    },
+  });
+}
+
+// lib/auth/store.ts — 로그인 상태를 localStorage 에 → 재방문 자동 로그인
+import { atomWithStorage } from 'jotai/utils';
+
+const AUTH_STORAGE_KEY = 'app.auth';
+
+/**
+ * getOnInit: true 가 없으면 첫 렌더가 initialState(빈 세션)로 그려진 뒤 저장값을 읽는다.
+ * → 보호 라우트가 첫 렌더에서 로그인 화면으로 보냈다가 돌아오고, URL 에 있던 목록 필터가 날아갔다.
+ * 첫 렌더부터 저장값을 읽게 해 해결.
+ */
+export const authAtom = atomWithStorage<AuthState>(AUTH_STORAGE_KEY, initialState, undefined, {
+  getOnInit: true,
+});

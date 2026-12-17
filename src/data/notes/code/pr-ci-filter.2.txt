@@ -1,0 +1,56 @@
+# .github/workflows/pr-ci.yml — 「공통 설정이 바뀌면 전체, 아니면 바뀐 패키지 + 그걸 쓰는 패키지만」
+on:
+  pull_request:
+    branches: ["main"]
+concurrency:
+  group: pr-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true          # 같은 PR 에 새 push 가 오면 이전 검사 취소
+permissions:
+  contents: read
+jobs:
+  pr-ci:
+    runs-on: <self-hosted 러너>
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }     # base 와 비교하려면 전체 이력 필요
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Enable corepack (pnpm)
+        run: |
+          corepack enable
+          corepack prepare pnpm@10 --activate
+      - run: pnpm install --frozen-lockfile
+
+      # 공통 패키지/설정 파일이 변경된 경우 전체 검사를 강제한다.
+      - name: Detect global/config changes
+        id: detect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          PATTERN='^(pnpm-lock\.yaml|pnpm-workspace\.yaml|package\.json|turbo\.json|tsconfig\.json|eslint\.config\.mjs|\.swcrc|\.npmrc|\.github/workflows/)'
+          if echo "$CHANGED" | grep -qE "$PATTERN"; then
+            echo "run_all=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_all=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint (full)
+        if: steps.detect.outputs.run_all == 'true'
+        run: pnpm lint
+      - name: TypeScript check (full)
+        if: steps.detect.outputs.run_all == 'true'
+        run: pnpm tsc:check
+
+      # 변경된 패키지와 그 의존 패키지만 대상으로 실행 (Turbo --filter)
+      - name: Lint (changed packages)
+        if: steps.detect.outputs.run_all == 'false'
+        env: { BASE_SHA: "${{ github.event.pull_request.base.sha }}" }
+        run: pnpm exec turbo run lint --filter="...[$BASE_SHA]"
+      - name: TypeScript check (changed packages)
+        if: steps.detect.outputs.run_all == 'false'
+        env: { BASE_SHA: "${{ github.event.pull_request.base.sha }}" }
+        run: pnpm exec turbo run tsc:check --filter="...[$BASE_SHA]"

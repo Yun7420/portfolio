@@ -1,0 +1,32 @@
+// features/login/schema.ts — 입력 규칙을 스키마 한 곳에 (메시지는 i18n 키), 타입도 스키마에서
+import { z } from 'zod';
+import { LOGIN_I18N_KEYS } from './i18n-keys';
+
+export const loginInputSchema = z.object({
+  authId: z
+    .string()
+    .min(1, LOGIN_I18N_KEYS.errors.idRequired)
+    .max(20, LOGIN_I18N_KEYS.errors.idMaxLength)
+    .refine((v) => !/[가-힣]/.test(v), LOGIN_I18N_KEYS.errors.idHangul), // 한글 아이디 없음 — 서버까지 안 보낸다
+  password: z
+    .string()
+    .min(1, LOGIN_I18N_KEYS.errors.passwordRequired)
+    .max(20, LOGIN_I18N_KEYS.errors.passwordMaxLength),
+  saveId: z.boolean().optional().default(false),
+});
+export type LoginInput = z.infer<typeof loginInputSchema>;
+
+// components/login-form.tsx — 폼은 스키마로 검증, 실패 메시지는 번역해서 토스트
+const { handleSubmit, register, control } = useForm<LoginInput>({
+  resolver: zodResolver(loginInputSchema),
+  defaultValues: { authId: savedLoginId ?? '', password: '', saveId: Boolean(savedLoginId) },
+  mode: 'onSubmit',
+});
+
+const onSubmit = handleSubmit(
+  (input) => login.mutate(input),
+  (errors) => {
+    const key = errors.authId?.message ?? errors.password?.message;
+    if (key) toast.danger(t(key)); // 키오스크: 필드 아래 글자보다 토스트가 잘 보인다
+  },
+);

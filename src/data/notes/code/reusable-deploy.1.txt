@@ -1,0 +1,28 @@
+[모노레포] pnpm-workspace.yaml = packages/** + lib/**/*
+packages/ (화면·앱)
+  admin                   ← 배포 단위 (빌드 결과 = packages/admin/dist)
+  medical-questionnaire   ← 문진표 화면
+  home · shell            ← 홈 · 레이아웃 틀
+  design-system
+lib/ (공용, 화면 없음)
+  api · auth · endpoint · jotai · i18n · base-config · global-setting
+
+의존 방향(한쪽으로만):
+  admin → medical-questionnaire → home → shell → design-system
+        ↘ api → auth → jotai
+             ↘ endpoint · i18n
+
+turbo.json: build 는 dependsOn ["^build"](의존 패키지 먼저), lint·tsc:check 는 src/** 만 inputs 로 캐시
+
+[워크플로 4개 — 트리거만 다르고 배포 절차는 한 곳]
+pr-ci.yml            PR → lint · tsc:check
+ci.main.push.yml     main push    → deploy.reusable.yml (target: dev,  개발 경로·URL)
+ci.release.yml       release 발행 → deploy.reusable.yml (target: prod, 운영 경로·URL, ref = 태그)
+deploy.reusable.yml  workflow_call: 설치 → 검사 → 빌드(dev/prod) → 산출물 확인 → 백업(3개) → 교체 → 200 확인
+
+[설계 포인트]
+문제                                               선택                                            결과
+stage·prod 절차를 두 벌 쓰면 한쪽만 고치는 실수     workflow_call 재사용 1개 + 호출부 2개            다른 건 경로·URL·빌드 모드뿐
+배포 중 새 push 로 끊기면 반쯤 바뀐 사이트          배포는 cancel-in-progress: false, PR 검사는 true  배포는 끝까지, 검사는 최신만
+잘못 배포하면?                                      교체 전 타임스탬프 백업, 최근 3개                  복구는 폴더 복사 1번
+「배포 성공」인데 사이트가 안 뜸                     배포 후 index.html 존재 + 실제 URL 200 확인       깨진 배포를 워크플로가 실패로 잡음

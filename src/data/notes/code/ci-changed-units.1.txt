@@ -1,0 +1,24 @@
+[문제] MF 로 remote 5 + host 로 나눴는데 CI 는 매번 6개 전부 빌드 → 배포 경로 통째로 지우고 복사
+  원인 ① actions/checkout 이 매번 git clean 으로 .turbo/(로컬 캐시)를 지움 → 캐시 적중 0 (로그 "Cached: 0 cached")
+  원인 ② 배포가 find -delete → cp -r 전체 교체
+  로컬에선 .turbo/cache 가 남아 바뀐 것만 빌드됐기 때문에 몰랐다 → 로그로 발견
+
+[선택지]
+  turbo --affected (git diff)      기준 커밋 관리 필요 · 배포 실패/건너뛰기 때 누락 · 간접 의존(packages/ui) 판단 까다로움   ✗
+  turbo 원격 캐시(외부 서비스)      러너 1대라 과함                                                                    ✗
+  로컬 캐시를 작업 폴더 밖에 고정   설정 한 줄, 입력 해시 기반이라 판단 정확                                            ✅ 빌드
+  결과물(dist)을 배포본과 내용 비교  소스가 아니라 결과로 판단 → 상태 관리 불필요                                        ✅ 배포
+
+[흐름]
+  TURBO_CACHE_DIR=~/.cache/turbo/<repo>   (2주 지난 파일 정리)
+  install → lint → typecheck → test → build (turbo: 입력 해시 같으면 dist 복원)
+  → Build summary: 패키지별 「캐시 / 새로 빌드」 표를 실행 요약에
+  → pack.sh: host dist + remotes.json + remotes/<name>/ 5개 → out/
+  → sync.sh --check: out 과 배포본 diff → 바뀐 단위(host / remote:<name> / remove:<name>) 만 출력
+       비어 있음 → 백업도 배포도 생략
+       있음     → 직전 배포본 백업(최근 3개) → sync.sh 교체 → 배포 후 확인
+
+[실제 CI 결과 — 같은 커밋 두 번 실행]
+  1회차(빈 캐시)   빌드 0/6 캐시 3초 · 타입 검사 0/12 10초 · 배포 「바뀐 것 없음」 생략
+  2회차(재실행)    빌드 6/6 캐시 1초 · 타입 검사 12/12 캐시 2초 · 배포 생략
+  남은 시간 대부분은 lint 28초 · test 27초 (매번 전체) → 다음 개선 후보

@@ -1,0 +1,40 @@
+// (제품 쪽) packages/ui/src/common/badge.tsx — 겉 API 는 그대로, 속만 DS
+// 화면 수백 곳의 <Badge variant="success"> 를 안 고치고 교체한다.
+// 옛 변형 이름 → DS 의 두 축(data-color × data-variant) 매핑 표. satisfies 로 표 모양을 타입 검사.
+const BADGE_VARIANTS = {
+  default: { color: 'primary', variant: 'solid' },
+  secondary: { color: 'neutral', variant: undefined },
+  success: { color: 'success', variant: undefined },
+  warning: { color: 'warning', variant: undefined },
+  danger: { color: 'danger', variant: undefined },
+  outline: { color: undefined, variant: 'outline' },
+} as const satisfies Record<string, { color: string | undefined; variant: string | undefined }>;
+
+type BadgeVariant = keyof typeof BADGE_VARIANTS;
+
+function Badge({
+  className,
+  variant,
+  dot,
+  children,
+  ...props
+}: ComponentProps<'span'> & { variant?: BadgeVariant | null; dot?: boolean }) {
+  const look = BADGE_VARIANTS[variant ?? 'default'];
+  return (
+    <span
+      data-slot="badge"
+      className={cn('ds-badge', className)}
+      data-color={look.color}
+      data-variant={look.variant}
+      data-dot={dot ? '' : undefined}
+      {...props}
+    >
+      {children}
+    </span>
+  );
+}
+
+export { Badge, type BadgeVariant };
+
+// 전: Radix + cva 로 variant 마다 Tailwind 클래스 묶음  → React 전용, Vue 제품에 못 가져감
+// 후: 클래스 하나 + data 속성 두 개, 모양은 DS CSS 가   → 어느 프레임워크에서도 같은 HTML

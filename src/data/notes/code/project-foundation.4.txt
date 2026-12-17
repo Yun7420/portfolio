@@ -1,0 +1,25 @@
+// (빔스 · styled-components 시절) styles/design-system/color.ts — 신규 프로젝트 토큰의 출발점
+export const COLORS = {
+  wh: '#FFFFFF',
+  grey100: '#F8F9FA',
+  grey200: '#E9ECEF',
+  grey300: '#DEE2E6',
+  /* … */
+  grey900: '#212529',
+  bk: '#000000',
+  success: '#52CD57',
+  caution: '#FDB02F',
+  error: '#E53F3F',
+  /* … 브랜드·서브 색 */
+};
+
+// typography.ts — 화면 크기·용도별 글자 스타일을 이름 하나로
+export const TYPOGRAPHY = {
+  displayPC60Bold: css`font-size: 3.75rem; font-weight: 700; line-height: 1.5;`,
+  titlePC01_48Bold: css`font-size: 3rem; font-weight: 700; line-height: 1.5;`,
+  titlePC02_32Bold: css`font-size: 2rem; font-weight: 700; line-height: 1.5;`,
+  /* … 본문·캡션까지 */
+};
+
+// 흐름: 이 토큰(COLORS · TYPOGRAPHY) → Tailwind 마이그레이션 → 신규 프로젝트에선 처음부터 토큰 세팅
+//       (전자예진 ds-* Tailwind 토큰 · 핌스 tokens.css)

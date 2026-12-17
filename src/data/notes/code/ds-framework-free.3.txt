@@ -1,0 +1,23 @@
+/* packages/tokens/src/themes/indigo.css (발췌) — 테마 = 의미 색만 바꾸기 */
+
+/* 3층 토큰
+   팔레트  --ds-indigo-500 …           (색 자체)
+   기본    --ds-color-primary …        (역할)   ← 테마가 바꾸는 층
+   의미    --ds-button-bg …            (부품)   ← 부품 CSS 가 쓰는 층
+   제품은 --ds-color-primary 만 쓴다 → <html data-ds-theme> 하나로 브랜드 교체 (어드민 indigo · 핌스 emerald) */
+
+[data-ds-theme="indigo"] {
+  /* 600 = 흰 글자 대비 5.0:1 */
+  --ds-color-primary: var(--ds-indigo-600);
+  --ds-color-primary-hover: var(--ds-indigo-700);
+  --ds-color-focus: color-mix(in oklch, var(--ds-indigo-500) 40%, transparent);
+}
+
+[data-ds-mode="dark"][data-ds-theme="indigo"] {
+  /* 500 은 흰 글자 대비 3.4:1 로 부족 → 600 을 그대로 쓰고 hover 만 밝힌다 */
+  --ds-color-primary: var(--ds-indigo-600);
+  --ds-color-primary-hover: var(--ds-indigo-500);
+}
+
+/* 검증: axe-core 로 테마 4종 × 라이트·다크 8조합 위반 0.
+   한 조합만 보면 놓친다 — 실제로 숫자 색 대비 4.22:1(< 4.5) 미달 1건을 전 조합 검사에서 찾아 고쳤다. */

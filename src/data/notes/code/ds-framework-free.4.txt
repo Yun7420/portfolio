@@ -1,0 +1,24 @@
+// packages/css/scripts/bundle.mjs — 번들러 없이 CSS 한 파일 묶기 (의존성 0 원칙을 빌드에도)
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+/** 상대 경로 @import 를 그 파일 내용으로 바꾼다 (재귀) */
+function inline(file) {
+  return readFileSync(file, 'utf8').replace(/^@import\s+"(\.[^"]+)";\s*$/gm, (_, rel) =>
+    inline(join(dirname(file), rel)),
+  );
+}
+
+const header = `/* design-system ${version} — generated, do not edit */`;
+const out = [
+  header,
+  inline(join(tokens, 'index.css')),                    // 팔레트 · 기본 토큰
+  ...themes.map((t) => inline(join(tokens, 'themes', t))), // 테마 4종
+  inline(join(root, 'src/index.css')),                  // 부품 CSS 18종 (@layer ds)
+].join('\n');
+
+// 풀리지 않은 import 가 남으면 빌드 실패 — 조용한 누락 방지
+if (/^@import/m.test(out)) throw new Error('풀리지 않은 @import 가 남았습니다');
+
+writeFileSync(join(dist, 'ds.css'), out);
+// → <link rel="stylesheet" href=".../dist/latest/ds.css"> 한 줄용 파일

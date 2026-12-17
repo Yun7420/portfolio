@@ -1,0 +1,17 @@
+PR 열림 / 새 push
+  concurrency: 같은 PR 의 이전 검사는 취소 (cancel-in-progress: true)
+  checkout (fetch-depth 0 — base 와 비교하려면 전체 이력)
+  install --frozen-lockfile
+  ↓
+  Detect: git diff --name-only BASE HEAD
+    공통 파일 패턴에 걸림?  (lockfile · workspace · 루트 package.json · turbo.json · tsconfig · eslint · .github/workflows/)
+      예  → run_all=true  → pnpm lint / pnpm tsc:check (전체)
+      아니오 → run_all=false → turbo run lint --filter="...[BASE]" / tsc:check --filter="...[BASE]"
+
+  --filter="...[BASE]"
+    [BASE]   = base 이후 파일이 바뀐 패키지
+    ...앞    = 그 패키지를 의존하는 패키지까지 (공용 lib 가 바뀌면 그걸 쓰는 앱도 검사)
+
+왜 전체 검사 분기가 따로 있나
+  락 파일·tsconfig·eslint 설정은 특정 패키지에 속하지 않아 turbo 가 「바뀐 패키지 없음」으로 볼 수 있다
+  → 검사가 통째로 빠지는 구멍을 정규식 한 줄로 막는다

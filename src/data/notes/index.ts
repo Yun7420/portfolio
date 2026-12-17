@@ -1,19 +1,27 @@
 import { appStoreReview } from './app-store-review'
 import { authReturnFlow } from './auth-return-flow'
+import { ciChangedUnits } from './ci-changed-units'
 import { clsFooter } from './cls-footer'
+import { dsFrameworkFree } from './ds-framework-free'
+import { dsRuntimeLoad } from './ds-runtime-load'
 import { fcmTokenBridge } from './fcm-token-bridge'
 import { featureFolder } from './feature-folder'
 import { i18nLazy } from './i18n-lazy'
 import { i18nLocales } from './i18n-locales'
 import { inputVsQuery } from './input-vs-query'
 import { largeTextMode } from './large-text-mode'
+import { loginFormStack } from './login-form-stack'
 import { mapCommandStore } from './map-command-store'
+import { mfRuntimeRemotes } from './mf-runtime-remotes'
 import { modalStack } from './modal-stack'
 import { nonToken401 } from './non-token-401'
 import { orvalDomainWrapper } from './orval-domain-wrapper'
 import { otaUpdate } from './ota-update'
+import { prCiFilter } from './pr-ci-filter'
+import { projectFoundation } from './project-foundation'
 import { queryOptions } from './query-options'
 import { rerenderScope } from './rerender-scope'
+import { reusableDeploy } from './reusable-deploy'
 import { rumWebVitals } from './rum-web-vitals'
 import { sentryPii } from './sentry-pii'
 import { spaPostCallback } from './spa-post-callback'
@@ -45,6 +53,14 @@ export const notes: Note[] = [
   largeTextMode,
   appStoreReview,
   spaPostCallback,
+  mfRuntimeRemotes,
+  ciChangedUnits,
+  dsFrameworkFree,
+  dsRuntimeLoad,
+  reusableDeploy,
+  prCiFilter,
+  loginFormStack,
+  projectFoundation,
   otaUpdate,
   orvalDomainWrapper,
   mapCommandStore,

@@ -1,0 +1,23 @@
+// turbo.json (발췌) — 소스·tsconfig 가 그대로면 이전 결과를 캐시에서 꺼내 검사를 건너뛴다
+{
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "lint": {
+      "inputs": ["src/**/*.tsx", "src/**/*.ts"],
+      "outputs": []
+    },
+    "typecheck": {
+      "inputs": ["src/**/*.tsx", "src/**/*.ts", "tsconfig*.json"],
+      "outputs": []
+    },
+    "tsc:check": {
+      "inputs": ["src/**/*.tsx", "src/**/*.ts", "tsconfig*.json"],
+      "outputs": []
+    }
+  }
+}
+// README·이미지만 바뀌면 lint·typecheck 는 다시 돌지 않는다.
+// CI 러너에 캐시가 유지되지 않으면 효과는 로컬에서만 → 다음 프로젝트에선 캐시 위치를 고정해 해결 (ci-changed-units 노트)

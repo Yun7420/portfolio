@@ -1,0 +1,32 @@
+// (전자예진) lib/i18n/index.ts — 10개 로케일, 사용자 웹과 같은 언어 목록
+export const defaultLanguage = 'ko' as const;
+export const supportedLanguages = ['ko', 'en', 'ja', 'ru', 'de', 'es', 'et', 'fr', 'nl', 'zh'] as const;
+export type SupportedLanguage = (typeof supportedLanguages)[number];
+
+const STORAGE_KEY = 'app.language';
+// … 초기화·저장·변경 구독은 i18n-lazy 노트와 같은 구조
+
+// (핌스) packages/i18n/src/index.ts — host 가 한 번만 초기화, remote 는 singleton 으로 같은 인스턴스
+import i18n from 'i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+import { initReactI18next } from 'react-i18next';
+import en from './locales/en/common.json';
+import ja from './locales/ja/common.json';
+import ko from './locales/ko/common.json';
+
+export const SUPPORTED_LANGUAGES = ['ko', 'en', 'ja'] as const;
+
+export function initI18n() {
+  if (i18n.isInitialized) return i18n; // remote 가 다시 불러도 한 번만
+  void i18n
+    .use(LanguageDetector)
+    .use(initReactI18next)
+    .init({
+      resources: { ko: { common: ko }, en: { common: en }, ja: { common: ja } },
+      supportedLngs: SUPPORTED_LANGUAGES,
+      fallbackLng: 'ko',
+      defaultNS: 'common',
+      detection: { order: ['localStorage', 'navigator'], caches: ['localStorage'], lookupLocalStorage: 'app:lang' },
+    });
+  return i18n;
+}

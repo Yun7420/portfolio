@@ -1,0 +1,25 @@
+repo/
+├ apps/host/                 레이아웃(상단바·사이드바)·라우터·Provider·테마·언어. remote 코드를 import 하지 않음
+│   └ src/remote/            registry.ts(remotes.json → registerRemotes, loadRemote 캐시) · RemoteRoutes.tsx · RemoteErrorBoundary.tsx
+├ remotes/                   MF remote = 사이드바 그룹 단위, 각자 빌드·배포
+│   ├ dashboard/     :3001     └ src/module.tsx 가 { menu, routes, mocks } 를 './module' 로 expose
+│   ├ inventory/     :3002
+│   ├ adverse-event/ :3003
+│   ├ insight/       :3004
+│   └ settings/      :3005
+├ packages/                  공용 코드 (MF remote 아님, 대신 MF shared singleton 으로 공유)
+│   ├ ui/      shadcn 기반 컴포넌트 + 토큰(tokens.css)
+│   ├ api/     axios 인스턴스 + QueryClient + MSW mock 어댑터 (singleton → 토큰 재발급도 앱 전체 1회)
+│   ├ store/   전역 jotai + 페이지 store 용 useActions
+│   ├ i18n/    ko·en·ja
+│   └ config/  rsbuild.ts(MF·Rsbuild 공통 설정) · remotes.ts(remote 목록 정본) · contract.ts(host↔remote 계약)
+├ examples/page/             페이지 구성 샘플 (빌드·배포 X, lint·타입·테스트만 받음 → 문서와 코드가 안 어긋남)
+├ deploy/                    pack.sh · sync.sh · dev/prod remotes.json
+├ pnpm-workspace.yaml        apps/* · remotes/* · packages/* · examples/* + catalog(버전 단일 고정)
+├ turbo.json                 build(^build, dist/**) · typecheck · dev · preview
+└ .github/workflows/         pr-ci.yml · ci.main.push.yml · deploy.reusable.yml
+
+실행 흐름
+  host 시작 → fetch('/remotes.json', no-store) → registerRemotes
+  메뉴 진입 → loadRemote('<name>/module') → { menu, routes } 로 사이드바·라우트 → 실패하면 RemoteErrorBoundary(다시 시도)
+  환경(dev/prod/구축형)은 코드가 아니라 remotes.json 파일만 다르다 → 빌드 1번, 배포 때 파일 교체

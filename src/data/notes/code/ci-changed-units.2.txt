@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# deploy/sync.sh — 바뀐 것만 배포: pack.sh 묶음(out/)을 배포 경로와 비교해 내용이 달라진 단위(host, remote 5)만 바꾼다
+#   사용: ./deploy/sync.sh <out 경로> <배포 경로> [--check]
+#   --check: 바꾸지 않고 바뀔 단위만 출력 (없으면 빈 출력)
+#   단위: host = 배포 경로 루트(remotes/ 제외), remote = remotes/<basePath>/
+set -euo pipefail
+OUT="${1:?out 경로}"; DEST="${2:?배포 경로}"; MODE="${3:-}"
+shopt -s dotglob nullglob
+
+# 같은 내용이면 0. 비교 대상이 없으면 바뀐 것으로 본다
+same_remote() { [ -d "$DEST/remotes/$1" ] && diff -rq "$OUT/remotes/$1" "$DEST/remotes/$1" >/dev/null; }
+# host 는 remotes/ 를 빼고 비교한다 (-x 는 이름으로 빼므로 remotes.json 은 비교에 들어간다)
+same_host() { [ -f "$DEST/index.html" ] && diff -rq -x remotes "$OUT" "$DEST" >/dev/null; }
+
+changed=()
+same_host || changed+=(host)
+for src in "$OUT"/remotes/*/; do
+  name=$(basename "$src")
+  same_remote "$name" || changed+=("remote:$name")
+done
+# 묶음에 없는 remote 가 배포 경로에 남아 있으면 지운다 (remote 를 없앴을 때)
+stale=()
+for dst in "$DEST"/remotes/*/; do
+  name=$(basename "$dst")
+  [ -d "$OUT/remotes/$name" ] || stale+=("$name")
+done
+
+if [ "$MODE" = "--check" ]; then
+  [ ${#changed[@]} -gt 0 ] && printf '%s\n' "${changed[@]}"
+  [ ${#stale[@]} -gt 0 ] && printf 'remove:%s\n' "${stale[@]}"
+  exit 0
+fi
+
+# remote 먼저: 새 폴더를 옆에 만든 뒤 이름만 바꿔 끼운다 → 반쯤 복사된 remote 가 보이는 순간이 없다
+mkdir -p "$DEST/remotes"
+for unit in ${changed[@]+"${changed[@]}"}; do          # bash 3.2 + set -u 에서 빈 배열 안전하게
+  case "$unit" in remote:*) ;; *) continue ;; esac
+  name=${unit#remote:}; dst="$DEST/remotes/$name"
+  rm -rf "$dst.new" "$dst.old"
+  cp -R "$OUT/remotes/$name" "$dst.new"
+  [ -d "$dst" ] && mv "$dst" "$dst.old"
+  mv "$dst.new" "$dst"                                   # 같은 디스크 안 rename = 순간
+  rm -rf "$dst.old"
+  echo "remote 교체: $name"
+done
+for name in ${stale[@]+"${stale[@]}"}; do rm -rf "${DEST:?}/remotes/$name"; echo "remote 삭제: $name"; done
+
+# host: 해시 붙은 파일부터 덮어쓰고 index.html 은 맨 마지막에 → 새 index.html 이 없는 JS 를 가리키는 순간이 없다
+if printf '%s\n' ${changed[@]+"${changed[@]}"} | grep -qx host; then
+  for entry in "$OUT"/*; do
+    base=$(basename "$entry")
+    case "$base" in remotes|index.html) continue ;; esac
+    cp -R "$entry" "$DEST/"
+  done
+  cp "$OUT/index.html" "$DEST/index.html"
+  # 새 묶음에 없는 옛 host 파일 정리 (remotes/ 는 위에서 따로 다뤘다)
+  (cd "$DEST" && find . -path ./remotes -prune -o -type f -print) | while IFS= read -r f; do
+    [ -e "$OUT/$f" ] || rm -f "$DEST/$f"
+  done
+  # -delete 는 -prune 을 무시하므로 경로로 remotes/ 를 뺀다
+  find "$DEST" -mindepth 1 -depth -type d -empty ! -path "$DEST/remotes" ! -path "$DEST/remotes/*" -exec rmdir {} \;
+  echo "host 교체"
+fi
+
+[ ${#changed[@]} -eq 0 ] && [ ${#stale[@]} -eq 0 ] && echo "바뀐 것 없음"
+exit 0

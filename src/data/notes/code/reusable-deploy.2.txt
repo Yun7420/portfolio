@@ -1,0 +1,72 @@
+# ci.main.push.yml (호출부 — release 도 같은 모양, target 과 경로만 다르다)
+# main 에 머지(=push) 되면 개발 서버로 자동 배포한다.
+# 운영 배포는 릴리즈 발행 시점의 ci.release.yml 이 담당한다(서로 건드리지 않음).
+on:
+  push:
+    branches: ['main']
+concurrency:
+  group: stage-${{ github.ref }}
+  cancel-in-progress: false        # 배포는 중간에 끊지 않는다
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy.reusable.yml
+    with:
+      target: dev
+      deploy_path: <개발 배포 경로>
+      backup_base: <개발 백업 경로>
+      site_url: https://<개발 도메인>
+
+# deploy.reusable.yml (요약 — 「→」 로 묶은 줄은 실제 YAML 이 아님)
+# stage(main push) 와 prod(release) 가 같은 절차를 쓴다.
+# 다른 것은 배포 경로 · 백업 경로 · 확인용 URL · 빌드 모드 뿐이라 여기 한 곳에 모은다.
+on:
+  workflow_call:
+    inputs:
+      target:      { required: true,  type: string }   # dev | prod
+      deploy_path: { required: true,  type: string }   # nginx root 와 같은 경로
+      backup_base: { required: true,  type: string }
+      site_url:    { required: true,  type: string }
+      ref:         { required: false, type: string, default: '' }
+jobs:
+  deploy:
+    timeout-minutes: 30
+    runs-on: <self-hosted 러너>
+    env: { BUILD_OUTPUT_DIR: packages/admin/dist }
+    steps:
+      - checkout (ref: inputs.ref) → pnpm 10 → node 22 (cache: pnpm)
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm tsc:check
+      - name: build (dev)
+        if: inputs.target == 'dev'
+        run: pnpm build:dev
+      - name: build (prod)
+        if: inputs.target == 'prod'
+        run: pnpm build:prod
+      - name: Verify build output           # dist/index.html 없으면 실패
+      - name: Deploy to server path
+        run: |
+          set -euo pipefail
+          # 기존 배포본이 있으면 타임스탬프 디렉터리로 백업
+          if [ -d "${DEPLOY_PATH}" ] && [ -n "$(sudo find "${DEPLOY_PATH}" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null || true)" ]; then
+            sudo mkdir -p "${BACKUP_BASE}"
+            sudo cp -a "${DEPLOY_PATH}" "${BACKUP_BASE}/backup.$(date +%Y%m%d_%H%M%S)"
+          fi
+          # 최근 3개만 남기고 이전 백업 제거
+          while IFS= read -r old_path; do
+            [ -z "${old_path}" ] && continue
+            sudo rm -rf "${old_path}"
+          done < <(sudo find "${BACKUP_BASE}" -maxdepth 1 -mindepth 1 -type d -name 'backup.*' | LC_ALL=C sort -r | tail -n +4)
+          # 이전 산출물 제거 후 새 산출물 복사 → nginx 사용자 권한
+          sudo find "${DEPLOY_PATH}" -mindepth 1 -delete
+          cp -r "${BUILD_OUTPUT_DIR}"/. "${DEPLOY_PATH}/"
+          if id www-data &>/dev/null; then sudo chown -R www-data:www-data "${DEPLOY_PATH}"
+          elif id nginx &>/dev/null; then sudo chown -R nginx:nginx "${DEPLOY_PATH}"
+          else sudo chmod -R a+rX "${DEPLOY_PATH}"; fi
+      - name: Post-deploy check             # 실제 사이트가 200 을 주는지
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' -m 15 "${SITE_URL}/" || echo "000")
+          [ "${status}" = "200" ] || { echo "Site did not return 200"; exit 1; }
+      - name: Cleanup workspace build
+        if: always()
+        run: rm -rf "${BUILD_OUTPUT_DIR}"

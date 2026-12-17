@@ -1,0 +1,67 @@
+# .github/workflows/deploy.reusable.yml (발췌) — 캐시 고정 ~ 배포
+      - name: Use persistent turbo cache
+        run: |
+          dir="${HOME}/.cache/turbo/<repo>"
+          mkdir -p "${dir}"
+          # 2주 넘게 안 쓴 캐시는 지운다 (turbo 는 로컬 캐시를 스스로 비우지 않는다)
+          find "${dir}" -type f -mtime +14 -delete
+          echo "TURBO_CACHE_DIR=${dir}" >> "${GITHUB_ENV}"
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: build
+        env:
+          PUBLIC_API_ORIGIN: ${{ inputs.api_origin }}
+        run: |
+          set -euo pipefail
+          # 비어 있으면 빌드는 되지만 화면이 상대 주소로 요청해 로그인부터 실패한다 → 여기서 멈춘다
+          [ -n "${PUBLIC_API_ORIGIN}" ] || { echo "PUBLIC_API_ORIGIN 이 비어 있습니다 (repository variable 확인)"; exit 1; }
+          pnpm build --summarize
+
+      - name: Build summary
+        # 어떤 host·remote 를 새로 빌드했고 어떤 것을 캐시에서 꺼냈는지 실행 요약에 남긴다 (= 이력서 근거)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const dir = ".turbo/runs";
+            const file = fs.readdirSync(dir).map((f) => `${dir}/${f}`).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+            const rows = JSON.parse(fs.readFileSync(file, "utf8")).tasks
+              .filter((t) => t.command !== "<NONEXISTENT>")
+              .map((t) => `| ${t.package} | ${t.cache.status === "HIT" ? "캐시" : "새로 빌드"} |`);
+            const out = ["### 빌드", "| 패키지 | 결과 |", "|---|---|", ...rows].join("\n");
+            const { env } = process; fs.appendFileSync(env.GITHUB_STEP_SUMMARY, out + "\n");
+          '
+
+      - name: Pack (host + remotes)
+        run: ./deploy/pack.sh "${TARGET}"
+
+      - name: Verify build output
+        run: ...   # index.html · remotes.json · manifest 5개 · script 경로가 '/' 로 시작하는지 (mf-runtime-remotes 노트)
+
+      - name: Deploy to server path
+        # 묶음과 배포본을 비교해 내용이 바뀐 단위(host, remote 5)만 바꾼다 (deploy/sync.sh)
+        run: |
+          set -euo pipefail
+          mkdir -p "${DEPLOY_PATH}"
+          units=$(./deploy/sync.sh "${BUILD_OUTPUT_DIR}" "${DEPLOY_PATH}" --check)
+          if [ -z "${units}" ]; then
+            echo "바뀐 것 없음 → 배포 생략"
+            printf '### 배포\n바뀐 것 없음\n' >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+          printf '### 배포\n%s\n' "$(echo "${units}" | sed 's/^/- /')" >> "${GITHUB_STEP_SUMMARY}"
+
+          # 바꾸기 전 배포본을 타임스탬프 디렉터리로 백업 (최근 3개 유지). 바뀐 게 없으면 백업도 만들지 않는다
+          mkdir -p "${BACKUP_BASE}"
+          if [ -n "$(find "${DEPLOY_PATH}" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null || true)" ]; then
+            cp -a "${DEPLOY_PATH}" "${BACKUP_BASE}/backup.$(date +%Y%m%d_%H%M%S)"
+          fi
+          find "${BACKUP_BASE}" -maxdepth 1 -mindepth 1 -type d -name 'backup.*' | LC_ALL=C sort -r | tail -n +4 | while IFS= read -r old; do
+            rm -rf "${old}"
+          done
+
+          ./deploy/sync.sh "${BUILD_OUTPUT_DIR}" "${DEPLOY_PATH}"
+          chmod -R a+rX "${DEPLOY_PATH}"
